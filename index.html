@@ -475,12 +475,12 @@ table.tbl td:first-child,table.tbl th:first-child{white-space:nowrap}
 .expick .pk.on small{color:var(--accent); font-weight:800}
 .expick .pk.done small{color:var(--ok)}
 .cmp{margin-top:4px}
-.cmp .cmprow{display:grid; grid-template-columns:52px 70px 1fr 70px; gap:8px; align-items:center; width:100%;
+.cmp .cmprow{display:grid; grid-template-columns:78px 62px 1fr 58px; gap:7px; align-items:center; width:100%;
   text-align:left; background:none; border:0; border-top:1px solid var(--line2); padding:9px 2px; font:inherit; color:inherit; cursor:pointer}
-.cmp .cmprow.head{border-top:0; padding:2px; font-size:11.5px; color:var(--muted); cursor:default; font-weight:700}
+.cmp .cmprow.head{border-top:0; padding:2px; font-size:11px; color:var(--muted); cursor:default; font-weight:700}
 .cmp .cmprow:not(.head):hover{background:#f8fafc}
 .cmp .cmprow.on{background:color-mix(in srgb,var(--a) 5%, #fff)}
-.cmp .cn{font-weight:800; font-size:13px}
+.cmp .cn{font-weight:800; font-size:12.5px; white-space:nowrap}
 .cmp .cs b{font-size:17px; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
 .cmp .cs span{font-size:11.5px; color:var(--muted); margin-left:1px}
 .cmp .cs b.nod{color:var(--muted); font-weight:700; font-size:12.5px}
@@ -1102,7 +1102,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     var head = '<div class="cmp"><div class="cmprow head"><span class="cn">회차</span><span class="cs">점수</span><span class="cb">등급</span><span class="cd">이전 대비</span></div>';
     var foot = doneN > 1 ? '<div class="tiny muted" style="margin-top:7px">' + doneN + '회 평균 ' + (Math.round(sum / doneN * 10) / 10) + '점 · 점수는 회차 난이도에 따라 몇 점 움직일 수 있습니다.</div>' : '';
     return '<div class="card pad" style="margin-top:12px">' +
-      '<div class="row wrapf"><h3 style="font-size:15px">회차별 점수 추이</h3><span class="spacer"></span><span class="chip">' + EXAM_N + '회분</span></div>' +
+      '<div class="row wrapf"><h3 style="font-size:15px">회차별 점수 추이</h3><span class="spacer"></span><span class="chip">동형 3 + 기출 3</span></div>' +
       '<div class="tiny muted" style="margin:2px 0 9px">점수와 등급, 파트별 정답률 변화를 회차끼리 비교합니다. 회차를 누르면 그 회차로 이동합니다.</div>' +
       head + rows + '</div>' + foot + '</div>';
   }
