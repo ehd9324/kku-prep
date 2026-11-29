@@ -203,6 +203,8 @@ table.tbl td:first-child,table.tbl th:first-child{white-space:nowrap}
   .examhead .chip .lbl{display:none}
 }
 .clock.low b{color:#b53a25}
+.clock.free b{color:var(--accent)}
+.clock.free .meta{display:inline}   /* 무제한 드릴: 좁은 화면에서도 '경과' 표시 */
 .clock.crit b{color:#b53a25; animation:pulse 1.1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .meta{font-size:11.5px; color:var(--muted); line-height:1.35}
@@ -370,15 +372,22 @@ table.tbl td:first-child,table.tbl th:first-child{white-space:nowrap}
 /* ---------- vocab ---------- */
 .vwrap{display:grid; gap:14px; grid-template-columns:1fr}
 @media(min-width:900px){.vwrap{grid-template-columns:1fr 320px; align-items:start}}
-.flip{perspective:1500px; height:clamp(310px,48vh,430px)}
-.flip .inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.flip.flipped .inner{transform:rotateY(180deg)}
+/* 플래시카드 — preserve-3d·backface-visibility에 기대지 않고 앞/뒷면을 확실히 교대합니다.
+   (아이패드 사파리에서 뒷면이 안 보이던 문제) 보이는 면만 visibility/opacity/pointer-events로 켭니다. */
+.flip{position:relative; height:clamp(310px,48vh,430px); perspective:1200px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:pan-y}
+.flip .inner{position:relative; width:100%; height:100%}
 .face{
-  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  position:absolute; inset:0; visibility:hidden; opacity:0; pointer-events:none; z-index:1;
+  transform:rotateY(90deg); transition:transform .26s cubic-bezier(.2,.7,.2,1), opacity .16s ease;
+  backface-visibility:visible; -webkit-backface-visibility:visible;
   border-radius:22px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow);
   padding:22px; overflow:auto; display:flex; flex-direction:column;
 }
-.face.back{transform:rotateY(180deg); padding:18px 20px}
+.flip .face.front{visibility:visible; opacity:1; pointer-events:auto; z-index:2; transform:none}
+.flip .face.back{transform:rotateY(90deg)}
+.flip.flipped .face.front{visibility:hidden; opacity:0; pointer-events:none; z-index:1; transform:rotateY(-90deg)}
+.flip.flipped .face.back{visibility:visible; opacity:1; pointer-events:auto; z-index:2; transform:none}
+.face.back{padding:18px 20px}
 .word{font-family:var(--serif); font-size:var(--f-word); font-weight:600; letter-spacing:-.02em; line-height:1.1; word-break:break-word}
 .pos{font-size:12px; font-weight:800; color:var(--accent); background:color-mix(in srgb,var(--a) 9%,#fff); border-radius:7px; padding:2px 9px; align-self:flex-start}
 .mean{font-size:var(--f-mean); font-weight:800; letter-spacing:-.02em; line-height:1.4}
@@ -543,6 +552,17 @@ table.tbl td:first-child,table.tbl th:first-child{white-space:nowrap}
 }
 .tile .th .ic{font-size:16px}
 #ddClock b{font-size:22px}
+
+/* ---------- ✏️ 필기(애플펜슬) 레이어 ---------- */
+[data-ink]{position:relative}
+.inkcv{position:absolute; left:0; top:0; pointer-events:none; z-index:3; border-radius:14px}
+.inkbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 10px}
+.inkbtn{border:1px solid var(--line); background:#fff; color:var(--ink2); border-radius:999px; padding:7px 13px; font:inherit; font-size:12.5px; font-weight:800}
+.inkbtn[aria-pressed="true"]{background:var(--accent, var(--navy)); border-color:var(--accent, var(--navy)); color:#fff}
+.inktools{display:none; flex-wrap:wrap; align-items:center; gap:6px}
+.inkbar.on .inktools{display:flex}
+.inkbar .inkhint{display:none}
+.inkbar.on .inkhint{display:inline}
 
 </style>
 </head>
@@ -872,7 +892,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       vocab: { status: {}, idx: 0, mode: 'all', seq: null, shuffled: false },
       grammar: { res: {} },
       nb: { filter: 'all', res: {} },
-      drill: { stats: {} },
+      drill: { stats: {}, secs: 600 },
       ui: { tab: 'home', fsIdx: 1 }
     };
   }
@@ -894,6 +914,9 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     var merged = mergeState(defState(), st);
     merged.examNo = Number(merged.examNo) || EXAMS[0].no;
     if (!merged.exams[String(merged.examNo)]) merged.examNo = EXAMS[0].no;
+    if (!merged.drill || typeof merged.drill !== 'object') merged.drill = { stats: {}, secs: 600 };
+    if (!merged.drill.stats || typeof merged.drill.stats !== 'object') merged.drill.stats = {};
+    if ([0, 300, 600, 900].indexOf(Number(merged.drill.secs)) < 0) merged.drill.secs = 600;
     EXAMS.forEach(function (e) {
       merged.exams[String(e.no)] = mergeState(examDefault(), merged.exams[String(e.no)] || {});
     });
@@ -1371,7 +1394,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       '<button class="btn sm primary" data-act="submit">제출</button>' +
       '</div>' +
       '<div class="qstrip">' + chipsHTML(false) + '</div>' +
-      '<div class="exambody ' + (two ? 'two' : '') + '">' +
+      '<div class="exambody ' + (two ? 'two' : '') + '" data-ink="ex-' + S.examNo + '-' + S.exam.unit + '">' +
       (two ? passageHTML(u) : '') +
       '<div class="qcol">' +
       '<div class="card pad" style="padding:12px 14px;background:#fbfcfe">' +
@@ -1906,6 +1929,10 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
 
   /* ---------------- 5문제 컷 미니 드릴 ---------------- */
   var DD = null, ddTick = null;
+  /* 드릴 제한 시간 — 5분·10분·15분·무제한(0). 선택은 기기에 저장됩니다. */
+  var DRILL_SECS = [300, 600, 900, 0];
+  function drillLimitSecs() { var v = Number(S.drill.secs); return DRILL_SECS.indexOf(v) >= 0 ? v : 600; }
+  function drillLimitText(secs) { return secs ? (secs / 60) + '분' : '무제한'; }
   var DRILL = [
     { g: 'syn', label: '동의어', min: 2, hint: '단어 5개를 2분에' },
     { g: 'blank', label: '빈칸', min: 3, hint: '빈칸 5문항을 3분에' },
@@ -1942,15 +1969,21 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       var pool = ddPool(d.g).length;
       return '<button class="tile" data-act="dd-start" data-g="' + d.g + '">' +
         '<div class="th"><span class="ic">' + ['🔤', '🧩', '✏️', '📖'][i] + '</span>' + d.label + '</div>' +
-        '<div class="num">' + d.hint + '</div>' +
+        '<div class="num">5문항 · ' + drillLimitText(dlim) + '</div>' +
         '<div class="bar"><i style="width:' + (st.n ? Math.round(st.ok / st.n * 100) : 0) + '%"></i></div>' +
         '<div class="row" style="margin-top:9px"><span class="tiny muted">' + (st.n ? '누적 ' + st.n + '문항 · ' + Math.round(st.ok / st.n * 100) + '%' : '출제 풀 ' + pool + '문항') + '</span></div>' +
         '</button>';
     }).join('');
+    var dlim = drillLimitSecs();
     host.innerHTML =
       '<div class="card pad"><div class="row wrapf"><h3 style="font-size:16px">⚡ 5문제 컷 미니 드릴</h3><span class="spacer"></span>' +
-      '<span class="chip">2~5분</span></div>' +
+      '<span class="chip">5문항</span></div>' +
       '<div class="tiny muted" style="margin:5px 0 4px">유형을 고르면 모의고사·기출 전체에서 <b>5문항</b>을 뽑아 시간을 재고, 한 문항씩 바로 해설을 봅니다. 짧게 끊어 취약 유형만 반복하세요.</div>' +
+      '<div class="row wrapf" style="gap:6px;margin:8px 0 4px"><span class="small" style="font-weight:800">제한 시간</span>' +
+        [300, 600, 900, 0].map(function (s) {
+          return '<button class="chip' + (dlim === s ? ' on' : '') + '" data-act="dd-secs" data-sec="' + s + '">' + drillLimitText(s) + '</button>';
+        }).join('') + '</div>' +
+      '<div class="tiny muted">' + (dlim ? (dlim / 60) + '분이 지나면 그때까지의 정답으로 결과가 나옵니다.' : '시간을 재기만 하고 강제로 끝나지 않습니다.') + '</div>' +
       '</div>' +
       '<div class="grid2" style="margin-top:12px">' + cards + '</div>' +
       '<div class="note small" style="margin-top:12px"><span class="t">활용법</span>이동 시간·쉬는 시간에 2~5분씩. 오답은 자동으로 복습장에 들어가지 않으므로, 계속 틀리는 유형은 ‘오답 복습장’에서 그 유형만 골라 다시 푸세요.</div>';
@@ -1962,7 +1995,9 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     var idx = pool.map(function (_, i) { return i; });
     for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
     var qs = idx.slice(0, 5).map(function (k) { return pool[k]; });
-    DD = { g: g, label: d.label, qs: qs, i: 0, picked: null, ok: 0, left: d.min * 60000, endAt: Date.now() + d.min * 60000, t0: Date.now(), done: false };
+    var lim = drillLimitSecs();
+    DD = { g: g, label: d.label, qs: qs, i: 0, picked: null, ok: 0, limit: lim,
+      left: lim ? lim * 1000 : 0, endAt: lim ? Date.now() + lim * 1000 : 0, t0: Date.now(), done: false };
     startDdTick();
     renderDrillRun();
   }
@@ -1970,8 +2005,13 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   function stopDdTick() { if (ddTick) { clearInterval(ddTick); ddTick = null; } }
   function ddTickFn() {
     if (!DD || DD.done) { stopDdTick(); return; }
-    DD.left = Math.max(0, DD.endAt - Date.now());
     var t = $('#ddT');
+    if (!DD.limit) {                       // 무제한 — 경과 시간만 표시하고 강제 종료하지 않습니다.
+      DD.left = Date.now() - DD.t0;
+      if (t) { t.textContent = mmss(DD.left); t.parentNode.classList.remove('low'); t.parentNode.classList.remove('crit'); }
+      return;
+    }
+    DD.left = Math.max(0, DD.endAt - Date.now());
     if (t) {
       t.textContent = mmss(DD.left);
       t.parentNode.classList.toggle('low', DD.left <= 30000 && DD.left > 10000);
@@ -1983,7 +2023,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     if (!DD || DD.done) return;
     stopDdTick();
     DD.done = true; DD.timeout = !!timeout;
-    DD.left = Math.max(0, DD.endAt - Date.now());
+    DD.left = DD.limit ? Math.max(0, DD.endAt - Date.now()) : (Date.now() - DD.t0);
     S.drill.stats[DD.g] = S.drill.stats[DD.g] || { n: 0, ok: 0 };
     S.drill.stats[DD.g].n += DD.qs.length;
     S.drill.stats[DD.g].ok += DD.ok;
@@ -2007,7 +2047,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
         '<div class="card pad" style="text-align:center">' +
         '<div style="font-size:34px">' + (DD.ok >= 4 ? '🎯' : DD.ok >= 3 ? '💪' : '🧭') + '</div>' +
         '<h2 style="font-size:22px;margin:6px 0">' + DD.ok + ' / ' + n + '</h2>' +
-        '<p class="muted small">' + (DD.timeout ? '시간이 끝났습니다. ' : '') + '소요 ' + hhmm(Date.now() - DD.t0) + ' · 정답률 ' + Math.round(DD.ok / n * 100) + '%</p>' +
+        '<p class="muted small">' + (DD.timeout ? '시간이 끝났습니다. ' : '') + '소요 ' + hhmm(Date.now() - DD.t0) + (DD.limit ? ' / 제한 ' + drillLimitText(DD.limit) : ' / 무제한') + ' · 정답률 ' + Math.round(DD.ok / n * 100) + '%</p>' +
         '<div class="row" style="margin-top:10px"><button class="btn primary" style="flex:1" data-act="dd-again">같은 유형 한 번 더</button>' +
         '<button class="btn" data-act="dd-quit">드릴 목록</button></div></div>' +
         '<div class="card pad" style="margin-top:12px"><h3 style="font-size:15px">문항별 결과</h3>' +
@@ -2033,11 +2073,11 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     }
     host.innerHTML =
       '<div class="examhead" style="position:static;margin:0 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;backdrop-filter:none">' +
-      '<div class="clock" id="ddClock"><b id="ddT">' + mmss(DD.left) + '</b><span class="meta">남음</span></div>' +
+      '<div class="clock' + (DD.limit ? '' : ' free') + '" id="ddClock"><b id="ddT">' + mmss(DD.left) + '</b><span class="meta">' + (DD.limit ? '남음' : '경과') + '</span></div>' +
       '<span class="chip">' + esc(DD.label) + '</span><span class="spacer"></span>' +
       '<span class="small muted">' + (DD.i + 1) + ' / ' + DD.qs.length + ' · 정답 ' + DD.ok + '</span>' +
       '<button class="btn sm ghost" data-act="dd-quit">그만</button></div>' +
-      '<div class="qcard"><div class="qhead"><span class="qno">' + it.no + '</span><span class="pts">' + pts(it.points) + '</span>' +
+      '<div class="qcard" data-ink="dr-' + esc(DD.label) + '-' + it.no + '"><div class="qhead"><span class="qno">' + it.no + '</span><span class="pts">' + pts(it.points) + '</span>' +
       '<span class="chip">' + esc(q.ex.name) + '</span><span class="chip">' + esc(u.kind_label) + '</span></div>' +
       (it.stem ? '<div class="stem">' + fmt(it.stem) + '</div>' : '') +
       (u.passage ? '<details style="margin:6px 0 8px"' + (DD.picked == null ? ' open' : '') + '><summary class="small" style="cursor:pointer;font-weight:700">지문 ' + esc(u.label) + '</summary><div class="qtext serif" style="margin-top:6px;max-height:42vh;overflow:auto">' + paras(u.passage) + '</div></details>' : '') +
@@ -2109,14 +2149,14 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   function vocabCard(cur) {
     var w = cur.v, st = S.vocab.status[w[0]];
     var syn = String(w[6] || '').split(',').map(function (s) { return '<span>' + esc(s.trim()) + '</span>'; }).join('');
-    return '<div class="flip' + (S.vocab.flipped ? ' flipped' : '') + '" id="flip" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' +
-      '<div class="inner"><div class="face front">' +
+    return '<div class="flip' + (S.vocab.flipped ? ' flipped' : '') + '" id="flip" data-act="flip" role="button" tabindex="0" aria-pressed="' + (S.vocab.flipped ? 'true' : 'false') + '" aria-label="카드 뒤집기 — 탭하면 뜻이 보입니다">' +
+      '<div class="inner"><div class="face front" aria-hidden="' + (S.vocab.flipped ? 'true' : 'false') + '">' +
       '<div class="row wrapf"><span class="pos">' + esc(w[1]) + '</span>' + vocabBadge(w) + '<span class="spacer"></span><span class="tiny muted">탭하여 뜻 보기</span></div>' +
       '<div style="flex:1;display:grid;place-items:center;text-align:center;padding:6px 0">' +
       '<div class="word">' + esc(w[0]) + '</div>' +
       (st ? '<div class="tiny" style="margin-top:9px;color:' + (st === 'known' ? 'var(--ok)' : 'var(--flag)') + ';font-weight:800">' + (st === 'known' ? '✓ 아는 단어' : '⚑ 헷갈리는 단어') + '</div>' : '') +
       '</div></div>' +
-      '<div class="face back">' +
+      '<div class="face back" aria-hidden="' + (S.vocab.flipped ? 'false' : 'true') + '">' +
       '<div class="row wrapf"><span class="pos">' + esc(w[1]) + '</span>' + vocabBadge(w) + '<span class="spacer"></span><span class="tiny muted">' + esc(w[0]) + '</span></div>' +
       '<div class="mean" style="margin-top:8px">' + esc(w[2]) + '</div>' +
       (w[7] ? '<div class="vsrc">건국대 ' + esc(w[8] || w[7]) + ' 출제</div>' : '') +
@@ -2125,6 +2165,18 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       '<div class="vlbl">예문</div><div class="exs"><div class="en">' + esc(w[4]) + '</div><div class="ko">' + esc(w[5]) + '</div></div>' +
       '<div style="flex:1"></div></div></div></div>';
   }
+  /* 뒤집기 — 터치 탭이 touchend와 click에서 두 번 토글되어 카드가 제자리로 돌아오던 문제를 막기 위해
+     실제 상태 변경은 toggleFlip() 한 곳에서만 합니다. flipSkipClickUntil은 스와이프·스크롤 뒤 따라오는 click을 무시합니다. */
+  var flipSkipClickUntil = 0;
+  function applyFlip() {
+    var f = $('#flip'); if (!f) return;
+    f.classList.toggle('flipped', !!S.vocab.flipped);
+    f.setAttribute('aria-pressed', S.vocab.flipped ? 'true' : 'false');
+    var fr = f.querySelector('.face.front'), bk = f.querySelector('.face.back');
+    if (fr) fr.setAttribute('aria-hidden', S.vocab.flipped ? 'true' : 'false');
+    if (bk) bk.setAttribute('aria-hidden', S.vocab.flipped ? 'false' : 'true');
+  }
+  function toggleFlip() { S.vocab.flipped = !S.vocab.flipped; save(); applyFlip(); }
   function vMove(d) {
     var deck = vocabDeck(), ni = S.vocab.idx + d;
     if (ni < 0 || ni >= deck.length) return;
@@ -2308,7 +2360,9 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       case 'retry-next': RETRY.i++; RETRY.picked = null; renderRetry(); break;
       case 'goto-vocab': S.vocab.mode = 'unsure'; S.vocab.idx = 0; S.vocab.flipped = false; save(); showTab('vocab'); break;
       case 'goto-grammar': GQ = null; showTab('grammar'); break;
-      case 'flip': S.vocab.flipped = !S.vocab.flipped; save(); { var f = $('#flip'); if (f) f.classList.toggle('flipped', S.vocab.flipped); } break;
+      case 'flip':
+        if (Date.now() < flipSkipClickUntil) break;  // 스와이프·스크롤 뒤 브라우저가 보내는 click은 무시
+        toggleFlip(); break;
       case 'vprev': vMove(-1); break;
       case 'vnext': vMove(1); break;
       case 'vmark': vMark(t.getAttribute('data-s')); break;
@@ -2330,6 +2384,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
         }
         break;
       case 'dd-start': ddStart(t.getAttribute('data-g')); break;
+      case 'dd-secs': S.drill.secs = Number(t.getAttribute('data-sec')); save(); renderDrill(); break;
       case 'dd-next':
         DD.i++; DD.picked = null;
         if (DD.i >= DD.qs.length) ddFinish(false); else renderDrillRun();
@@ -2364,7 +2419,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     if (S.ui.tab === 'vocab' && !GQ) {
       if (ev.key === 'ArrowRight') { ev.preventDefault(); vMove(1); }
       else if (ev.key === 'ArrowLeft') { ev.preventDefault(); vMove(-1); }
-      else if (ev.key === ' ') { ev.preventDefault(); S.vocab.flipped = !S.vocab.flipped; save(); var f = $('#flip'); if (f) f.classList.toggle('flipped', S.vocab.flipped); }
+      else if (ev.key === ' ') { ev.preventDefault(); toggleFlip(); }
       else if (ev.key === '1') vMark('unsure');
       else if (ev.key === '2') vMark('known');
       return;
@@ -2381,22 +2436,186 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     }
   });
 
-  // swipe on vocab card
+  // 어휘 카드 터치 — 좌우 스와이프만 여기서 처리하고, 뒤집기는 click 한 경로에서만 실행합니다.
+  // (예전에는 touchend와 click이 각각 뒤집어 터치 탭 한 번에 두 번 토글 → 카드가 그대로였습니다: iPadOS Safari 증상)
   var tx = 0, ty = 0, touched = false;
   document.addEventListener('touchstart', function (ev) {
     var f = ev.target.closest && ev.target.closest('#flip');
     if (!f) return;
     touched = true; tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
   }, { passive: true });
+  document.addEventListener('touchcancel', function () { touched = false; }, { passive: true });
   document.addEventListener('touchend', function (ev) {
     if (!touched) return;
-    var f = ev.target.closest && ev.target.closest('#flip');
-    if (!f) { touched = false; return; }
-    var dx = ev.changedTouches[0].clientX - tx, dy = ev.changedTouches[0].clientY - ty;
     touched = false;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) vMove(dx < 0 ? 1 : -1);
-    else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { S.vocab.flipped = !S.vocab.flipped; save(); f.classList.toggle('flipped', S.vocab.flipped); }
+    var f = ev.target.closest && ev.target.closest('#flip');
+    if (!f) return;
+    var dx = ev.changedTouches[0].clientX - tx, dy = ev.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 40 || Math.abs(dy) > 40) flipSkipClickUntil = Date.now() + 700;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) vMove(dx < 0 ? 1 : -1);
   }, { passive: true });
+
+  /* ---------------- ✏️ 필기 레이어 (애플펜슬 / 터치) ----------------
+     · [data-ink] 요소(지문·문제 영역) 위에 투명 canvas를 깔고, 그 위에 펜으로 밑줄·동그라미·메모를 긋습니다.
+     · 기본은 '펜슬 전용' — pointerType==='pen'만 그립니다. 손가락은 그리지 않고 스크롤·보기 선택으로 그대로 통과.
+     · canvas는 pointer-events:none이라 필기를 꺼도(또는 켜 둔 채로도) 스크롤·버튼 탭이 정상 동작합니다.
+     · 문항별 획은 메모리에만 보관(INK.strokes)하고 다시 그 문항으로 오면 재생합니다. 새로고침하면 사라집니다. */
+  var INK_LS = 'ink.' + ((typeof CFG !== 'undefined' && CFG && CFG.id) ? CFG.id : 'hongik');
+  var INK = { strokes: {}, cur: null, bar: null, touch: false, on: false, tool: 'pen', syncing: false, seen: {} };
+  try {
+    var _ip = JSON.parse(localStorage.getItem(INK_LS) || '{}') || {};
+    INK.on = !!_ip.on; INK.tool = _ip.tool || 'pen'; INK.touch = !!_ip.touch;
+  } catch (e) { }
+  function inkSave() { try { localStorage.setItem(INK_LS, JSON.stringify({ on: INK.on, tool: INK.tool, touch: INK.touch })); } catch (e) { } }
+  var INK_TOOLS = {
+    pen: { c: '#16181d', w: 2.4, er: false, label: '검정펜' },
+    red: { c: '#d63031', w: 2.4, er: false, label: '빨강펜' },
+    hl: { c: 'rgba(255,214,64,.45)', w: 16, er: false, label: '형광펜' },
+    er: { c: 'rgba(0,0,0,1)', w: 24, er: true, label: '지우개' }
+  };
+  function inkToolId() { return INK_TOOLS[INK.tool] ? INK.tool : 'pen'; }
+  function inkTargets() {
+    return [].slice.call(document.querySelectorAll('[data-ink]')).filter(function (el) {
+      return el.getClientRects().length > 0;
+    });
+  }
+  function inkList(el) { var k = el.getAttribute('data-ink'); return INK.strokes[k] || (INK.strokes[k] = []); }
+  function inkPath(ctx, s) {
+    if (!s.pts || !s.pts.length) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = s.er ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.er ? 'rgba(0,0,0,1)' : s.c;
+    ctx.fillStyle = s.c;
+    ctx.lineWidth = s.w;
+    if (s.pts.length === 1) { ctx.beginPath(); ctx.arc(s.pts[0][0], s.pts[0][1], s.w / 2, 0, 6.2832); ctx.fill(); }
+    else {
+      ctx.beginPath(); ctx.moveTo(s.pts[0][0], s.pts[0][1]);
+      for (var i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0], s.pts[i][1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function inkRepaint(el) {
+    var cv = el.querySelector('canvas.inkcv'); if (!cv) return;
+    var ctx = cv.getContext('2d'); var dpr = cv._dpr || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    inkList(el).forEach(function (s) { inkPath(ctx, s); });
+  }
+  function inkCanvas(el) {
+    var cv = el.querySelector('canvas.inkcv');
+    if (!cv) { cv = document.createElement('canvas'); cv.className = 'inkcv'; el.appendChild(cv); }
+    var w = Math.max(1, el.clientWidth), h = Math.max(1, el.scrollHeight), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+      cv._w = w; cv._h = h; cv._dpr = dpr;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      inkRepaint(el);
+    }
+    return cv;
+  }
+  function inkSeg(ctx, s, a, b) {
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = s.er ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.er ? 'rgba(0,0,0,1)' : s.c;
+    ctx.lineWidth = s.w;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.restore();
+  }
+  function inkBind(el) {
+    if (el.__inkBound) return; el.__inkBound = true;
+    el.addEventListener('pointerdown', function (ev) {
+      if (!INK.on) return;
+      var ty = ev.pointerType || '';
+      var drawable = ty === 'pen' || (INK.touch && (ty === 'touch' || ty === 'mouse'));
+      if (!drawable) return;                    /* 손가락 → 스크롤·버튼 탭 그대로 */
+      ev.preventDefault();
+      el.__penDown = true;
+      var cv = inkCanvas(el), ctx = cv.getContext('2d'); ctx.setTransform(cv._dpr, 0, 0, cv._dpr, 0, 0);
+      var r = cv.getBoundingClientRect(), t = INK_TOOLS[inkToolId()];
+      var s = { c: t.c, w: t.w, er: t.er, pts: [[ev.clientX - r.left, ev.clientY - r.top]] };
+      inkList(el).push(s);
+      INK.cur = { s: s, ctx: ctx, id: ev.pointerId, el: el };
+      inkPath(ctx, s);
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { }
+    }, { passive: false });
+    el.addEventListener('pointermove', function (ev) {
+      if (!INK.cur || INK.cur.id !== ev.pointerId) return;
+      var cv = INK.cur.el.querySelector('canvas.inkcv'); if (!cv) return;
+      var r = cv.getBoundingClientRect();
+      var p = [ev.clientX - r.left, ev.clientY - r.top];
+      var s = INK.cur.s, last = s.pts[s.pts.length - 1];
+      if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 1.2) return;
+      s.pts.push(p); inkSeg(INK.cur.ctx, s, last, p);
+      if (ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+    var end = function (ev) {
+      if (INK.cur && (!ev || INK.cur.id === ev.pointerId)) { INK.cur = null; el.__penDown = false; }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
+    /* 펜이 닿아 있는 동안의 터치 스크롤만 막습니다(손가락만 닿으면 그대로 스크롤) */
+    el.addEventListener('touchstart', function (ev) { if (el.__penDown && ev.cancelable) ev.preventDefault(); }, { passive: false });
+    el.addEventListener('contextmenu', function (ev) { if (INK.on) ev.preventDefault(); });
+  }
+  function inkBar() {
+    if (INK.bar) return INK.bar;
+    var bar = document.createElement('div');
+    bar.className = 'inkbar';
+    bar.innerHTML =
+      '<button class="inkbtn" data-ink-t="toggle" aria-pressed="false">✏️ 필기</button>' +
+      '<span class="inktools">' +
+      ['pen', 'red', 'hl', 'er'].map(function (k) { return '<button class="chip" data-ink-t="' + k + '">' + INK_TOOLS[k].label + '</button>'; }).join('') +
+      '<button class="chip" data-ink-t="touch">손으로도 그리기</button>' +
+      '<button class="chip" data-ink-t="clear">모두 지우기</button>' +
+      '</span>' +
+      '<span class="inkhint tiny muted">애플펜슬로 바로 그어집니다 · 손가락은 스크롤·보기 선택</span>';
+    bar.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-ink-t]'); if (!b) return;
+      var k = b.getAttribute('data-ink-t');
+      if (k === 'toggle') { INK.on = !INK.on; inkSave(); inkSync(); return; }
+      if (k === 'touch') { INK.touch = !INK.touch; inkSave(); inkSync(); return; }
+      if (k === 'clear') {
+        inkTargets().forEach(function (el) { INK.strokes[el.getAttribute('data-ink')] = []; inkRepaint(el); });
+        return;
+      }
+      INK.tool = k; inkSave(); inkSync();
+    });
+    INK.bar = bar; return bar;
+  }
+  function inkSync() {
+    var el = inkTargets()[0] || null, bar = inkBar();
+    if (!el) { if (bar.parentNode) bar.parentNode.removeChild(bar); return; }
+    if (bar.parentNode !== el.parentNode || bar.nextElementSibling !== el) el.parentNode.insertBefore(bar, el);
+    bar.classList.toggle('on', INK.on);
+    [].forEach.call(bar.querySelectorAll('[data-ink-t]'), function (b) {
+      var k = b.getAttribute('data-ink-t');
+      if (k === 'toggle') {
+        b.setAttribute('aria-pressed', INK.on ? 'true' : 'false');
+        b.textContent = INK.on ? '✏️ 필기 켜짐' : '✏️ 필기';
+      } else if (k === 'touch') b.classList.toggle('on', !!INK.touch);
+      else if (k === 'clear') { /* no state */ }
+      else b.classList.toggle('on', inkToolId() === k);
+    });
+    inkBind(el);
+    inkCanvas(el);
+  }
+  function inkWatch() {
+    if (window.MutationObserver) {
+      var tm = null;
+      new MutationObserver(function () {
+        if (INK.syncing) return;
+        clearTimeout(tm);
+        tm = setTimeout(function () { INK.syncing = true; try { inkSync(); } catch (e) { } setTimeout(function () { INK.syncing = false; }, 40); }, 60);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', function () { try { inkSync(); } catch (e) { } });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { try { inkSync(); } catch (e) { } }, 250); });
+  }
+  setTimeout(function () { inkWatch(); try { inkSync(); } catch (e) { } }, 120);
 
   /* ---------------- init ---------------- */
   function init() {
