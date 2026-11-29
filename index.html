@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="ko" class="fs-1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>건국대 편입영어 실전 웹앱 — 40문항·60분</title>
+<meta name="description" content="건국대 편입영어 40문항 60분 동형 모의고사, 채점·해설·어휘·문법·전략">
+<meta name="theme-color" content="#0c5a43">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="건국대 편입영어">
+<style>
+:root{--a:#0c5a43;--a2:#1f8a63;}
+/* ============================================================
+   편입영어 실전 웹앱 — 공통 스타일 (큰 글씨 기준)
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:#f4f6f9; color:#0f1a24;
+  font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+  font-size:var(--f-body); line-height:1.65; -webkit-font-smoothing:antialiased;
+  overflow-wrap:anywhere;
+}
+:root{
+  --ink:#0f1a24; --ink2:#33445a; --muted:#69798a; --faint:#94a1af;
+  --bg:#f4f6f9; --card:#ffffff; --line:#e0e7ee; --line2:#eef2f6;
+  --accent:var(--a,#14486e); --accent-ink:#ffffff;
+  --gold:#a97a24; --ok:#167a56; --okbg:#e8f5ee; --bad:#b83a27; --badbg:#fdece8;
+  --flag:#c68a12; --radius:18px;
+  --sans:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Times New Roman',serif;
+  --shadow:0 1px 2px rgba(16,26,36,.05),0 10px 28px -20px rgba(16,26,36,.35);
+  /* 읽기 크기 — 기본값도 크게, 토글로 더 크게 */
+  --f-body:16.5px; --f-passage:17.5px; --f-qtext:18px; --f-opt:16.5px; --f-stem:15px;
+  --f-word:clamp(34px,8.6vw,52px); --f-mean:23px; --f-small:13.5px; --f-tiny:12.5px; --f-stg:15px;
+  --lh-passage:1.85;
+}
+html.fs-2{
+  --f-body:17.5px; --f-passage:19px; --f-qtext:19.5px; --f-opt:17.5px; --f-stem:16px;
+  --f-word:clamp(38px,9.2vw,58px); --f-mean:25px; --f-small:14.5px; --f-tiny:13px; --f-stg:16px;
+  --lh-passage:1.9;
+}
+html.fs-3{
+  --f-body:19px; --f-passage:21px; --f-qtext:21.5px; --f-opt:19px; --f-stem:17.5px;
+  --f-word:clamp(42px,10.5vw,64px); --f-mean:28px; --f-small:15.5px; --f-tiny:13.5px; --f-stg:17.5px;
+  --lh-passage:1.95;
+}
+h1,h2,h3,h4{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.35}
+p{margin:0 0 .6em}
+a{color:var(--accent)}
+button{font-family:inherit; font-size:inherit; color:inherit; cursor:pointer}
+input,select,textarea{font-family:inherit; font-size:inherit}
+.serif{font-family:var(--serif)}
+.u{text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:2.5px}
+.mk{font-style:normal; font-weight:800; color:var(--accent); letter-spacing:0}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px; margin:0 auto; padding:0 16px}
+.topbar{
+  position:sticky; top:0; z-index:40;
+  background:rgba(246,248,251,.88); backdrop-filter:saturate(160%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .in{max-width:1180px; margin:0 auto; padding:9px 16px; display:flex; align-items:center; gap:10px}
+.logo{display:flex; align-items:center; gap:9px; min-width:0}
+.logo .badge{
+  width:36px; height:36px; border-radius:11px; display:grid; place-items:center;
+  background:linear-gradient(150deg,var(--a) 0%,var(--a2,var(--a)) 100%); color:#fff; font-size:18px;
+  box-shadow:0 2px 8px -2px color-mix(in srgb, var(--a) 60%, transparent);
+}
+.logo .t1{font-size:14px; font-weight:800; letter-spacing:-.01em; white-space:nowrap}
+.logo .t2{font-size:11.5px; color:var(--muted); letter-spacing:.02em; white-space:nowrap}
+.spacer{flex:1}
+.fsbtn{
+  display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff;
+  border-radius:999px; padding:6px 11px; font-size:12px; font-weight:800; color:var(--ink2); white-space:nowrap;
+}
+.fsbtn b{font-family:var(--serif); font-size:15px; line-height:1}
+.fsbtn .lvl{font-size:10.5px; color:var(--muted); font-weight:700}
+.tabs{max-width:1180px; margin:0 auto; padding:0 12px 9px; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto; border:0; background:transparent; padding:9px 14px; border-radius:11px;
+  font-size:14px; font-weight:700; color:var(--muted); white-space:nowrap;
+}
+.tab[aria-selected="true"]{background:var(--accent); color:#fff; box-shadow:0 2px 10px -4px color-mix(in srgb,var(--a) 70%,transparent)}
+body.focus .topbar,body.focus .tabs{display:none}
+main{padding:16px 0 90px}
+section[data-view]{display:none; animation:fade .22s ease}
+section[data-view].on{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+
+/* ---------- generic ---------- */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+.card.pad{padding:18px}
+.row{display:flex; align-items:center; gap:10px}
+.wrapf{flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:var(--f-small)}
+.tiny{font-size:var(--f-tiny)}
+.sec-h{display:flex; align-items:flex-end; gap:10px; margin:22px 0 10px}
+.sec-h h2{font-size:18px}
+.sec-h .sub{font-size:var(--f-small); color:var(--muted); padding-bottom:2px}
+.btn{
+  border:1px solid var(--line); background:#fff; border-radius:12px; padding:10px 15px;
+  font-weight:700; font-size:14.5px; display:inline-flex; align-items:center; gap:7px; justify-content:center;
+  transition:transform .1s ease, box-shadow .15s ease, background .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 6px 18px -10px color-mix(in srgb,var(--a) 85%,transparent)}
+.btn.ghost{background:transparent}
+.btn.big{padding:15px 20px; font-size:16px; border-radius:14px; width:100%}
+.btn.sm{padding:7px 11px; font-size:13px; border-radius:9px}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.btn.ok{background:var(--okbg); border-color:#c6e6d7; color:var(--ok)}
+.btn.bad{background:var(--badbg); border-color:#f3cdc5; color:var(--bad)}
+.chip{
+  display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line); background:#fff;
+  border-radius:999px; padding:5px 11px; font-size:12.5px; font-weight:700; color:var(--ink2);
+}
+.chip.on{background:var(--accent); border-color:var(--accent); color:#fff}
+.chip.gold{background:#fdf6e7; border-color:#efdbae; color:var(--gold)}
+.chip.ok{background:var(--okbg); border-color:#c6e6d7; color:var(--ok)}
+.chip.bad{background:var(--badbg); border-color:#f3cdc5; color:var(--bad)}
+.divider{height:1px; background:var(--line2); margin:16px 0}
+.note{border-radius:14px; padding:13px 15px; font-size:13.5px; line-height:1.7; background:#f2f6fb; border:1px solid #e3ecf6}
+.note.warn{background:#fdf6e7; border-color:#f0e0bb}
+.note.ok{background:#f0f8f4; border-color:#d8ebe1}
+.note b{color:var(--ink)}
+.note .t{font-weight:800; display:block; margin-bottom:3px; font-size:13.5px}
+ul.clean{margin:.2em 0 .6em; padding-left:1.15em}
+ul.clean li{margin:.22em 0}
+
+/* ---------- home ---------- */
+.hero{
+  position:relative; overflow:hidden; border-radius:24px; padding:26px 22px 20px; color:#fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb,var(--a2) 85%, transparent) 0%, transparent 55%),
+    linear-gradient(150deg, var(--a) 0%, color-mix(in srgb,var(--a) 72%, #000) 100%);
+  box-shadow:0 24px 50px -30px color-mix(in srgb,var(--a) 90%, transparent);
+}
+.hero::after{
+  content:''; position:absolute; right:-60px; bottom:-80px; width:260px; height:260px; border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.16), transparent 60%);
+}
+.hero .kick{font-size:12px; letter-spacing:.15em; opacity:.82; font-weight:700}
+.hero h1{font-size:25px; margin:7px 0 4px; letter-spacing:-.03em; line-height:1.3}
+.hero .sub{font-size:14px; opacity:.88; max-width:34em}
+.hero .htop{display:flex; align-items:flex-start; gap:10px; position:relative; z-index:1}
+.hero .dday{margin-left:auto; text-align:right; flex:0 0 auto; padding-left:8px}
+.hero .dday b{display:block; font-size:30px; line-height:1; letter-spacing:-.03em; white-space:nowrap}
+.hero .dday span{font-size:11px; opacity:.82; white-space:nowrap}
+.hero .facts{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; position:relative; z-index:1}
+.hero .facts .f{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:6px 10px; font-size:12.5px; font-weight:700}
+.grid2{display:grid; gap:12px; grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.tile{display:block; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:18px; padding:17px; box-shadow:var(--shadow)}
+.tile .th{display:flex; align-items:center; gap:9px; font-weight:800; font-size:15px}
+.tile .th .ic{width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:color-mix(in srgb,var(--a) 9%, #fff); color:var(--accent); font-size:16px}
+.tile .num{font-size:13px; color:var(--muted); margin-top:8px}
+.tile .bar{margin-top:10px}
+.stat3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px}
+.stat3 div{background:#f7f9fc; border:1px solid var(--line2); border-radius:12px; padding:9px 10px}
+.stat3 b{display:block; font-size:18px; letter-spacing:-.02em}
+.stat3 span{font-size:11.5px; color:var(--muted)}
+.bar{height:8px; border-radius:99px; background:#e9eef4; overflow:hidden}
+.bar > i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--a),var(--a2)); transition:width .4s ease}
+
+/* ---------- exam: start ---------- */
+.exam-intro{display:grid; gap:12px; grid-template-columns:1fr}
+@media(min-width:900px){.exam-intro{grid-template-columns:1.15fr .85fr; align-items:start}}
+table.tbl{width:100%; border-collapse:collapse; font-size:13.5px}
+table.tbl th,table.tbl td{padding:8px; border-bottom:1px solid var(--line2); text-align:left; vertical-align:top}
+table.tbl th{font-size:12px; color:var(--muted); font-weight:700; background:#fafbfd; white-space:nowrap}
+table.tbl td.c,table.tbl th.c{text-align:center}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl td.num{font-variant-numeric:tabular-nums; text-align:center}
+table.tbl tr.sum td{font-weight:800; background:#f7f9fc}
+.tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+.tbl-wrap table.tbl{min-width:0}
+.tbl-wrap table.tbl.t5{min-width:560px}
+table.tbl td:first-child,table.tbl th:first-child{white-space:nowrap}
+@media(max-width:600px){.tbl-src th:last-child,.tbl-src td:last-child{display:none}}
+
+/* ---------- exam: run ---------- */
+.examhead{
+  position:sticky; top:0; z-index:30; margin:-16px -16px 0; padding:10px 16px;
+  background:rgba(255,255,255,.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.clock{display:flex; align-items:baseline; gap:7px; font-variant-numeric:tabular-nums}
+.clock b{font-family:var(--serif); font-size:26px; letter-spacing:.01em}
+@media(max-width:520px){
+  .clock b{font-size:22px}
+  .clock .meta{display:none}
+  .examhead{gap:7px; padding:8px 12px}
+  .examhead .btn.sm{padding:7px 10px; font-size:12.5px}
+  .examhead .chip{padding:4px 9px; font-size:12px}
+  .examhead .chip .lbl{display:none}
+}
+.clock.low b{color:#b53a25}
+.clock.crit b{color:#b53a25; animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.meta{font-size:11.5px; color:var(--muted); line-height:1.35}
+.meta b{color:var(--ink2)}
+.qstrip{display:flex; gap:5px; overflow-x:auto; padding:10px 0 8px; scrollbar-width:thin}
+.qstrip::-webkit-scrollbar{height:5px}
+.qb{
+  flex:0 0 auto; width:35px; height:31px; border-radius:9px; border:1px solid var(--line);
+  background:#fff; font-size:12.5px; font-weight:800; color:var(--ink2); position:relative;
+  font-variant-numeric:tabular-nums;
+}
+.qb.ans{background:color-mix(in srgb,var(--a) 88%, #fff); border-color:var(--a); color:#fff}
+.qb.cur{outline:2px solid var(--gold); outline-offset:1px}
+.qb.flg::after{content:''; position:absolute; top:3px; right:3px; width:5px; height:5px; border-radius:50%; background:var(--flag)}
+.qb.right{background:var(--okbg); border-color:#bfe3d2; color:var(--ok)}
+.qb.wrong{background:var(--badbg); border-color:#f0c8bf; color:var(--bad)}
+.qb.blank{background:#f1f4f8; color:var(--faint); border-style:dashed}
+.exambody{display:grid; gap:12px; grid-template-columns:1fr; margin-top:4px}
+@media(min-width:940px){.exambody.two{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); align-items:start}}
+.pp{background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden}
+.pp .ph{
+  display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line2);
+  background:#fbfcfe; font-size:12.5px; font-weight:800; color:var(--ink2);
+}
+.pp .ph .tag{background:color-mix(in srgb,var(--a) 10%,#fff); color:var(--accent); border-radius:6px; padding:2px 6px; font-size:11.5px}
+.pp .pb{padding:15px 16px; font-size:var(--f-passage); line-height:var(--lh-passage); max-height:34vh; overflow:auto; -webkit-overflow-scrolling:touch}
+@media(min-width:940px){.pp .pb{max-height:calc(100vh - 240px)}}
+.pp .pb p{margin:0 0 .8em}
+.pp .pb p:last-child{margin-bottom:0}
+.pp.sticky{position:static}
+@media(min-width:940px){.pp.sticky{position:sticky; top:104px}}
+.qcol{display:flex; flex-direction:column; gap:11px; min-width:0}
+.qcard{background:#fff; border:1px solid var(--line); border-radius:16px; padding:15px 16px; scroll-margin-top:110px}
+.qcard.focus{border-color:color-mix(in srgb,var(--a) 45%,var(--line)); box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 10%,transparent)}
+.qhead{display:flex; align-items:center; gap:7px; margin-bottom:8px}
+.qno{
+  width:29px; height:29px; border-radius:8px; background:var(--accent); color:#fff;
+  display:grid; place-items:center; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums;
+}
+.pts{font-size:11.5px; font-weight:800; color:var(--gold); background:#fdf6e7; border:1px solid #f0e0bb; border-radius:6px; padding:1px 7px}
+.stem{font-size:var(--f-stem); font-weight:700; color:var(--ink); margin:2px 0 8px; line-height:1.6}
+.qtext{font-size:var(--f-qtext); line-height:var(--lh-passage); margin:0 0 11px}
+.qtext p{margin:0 0 .7em}
+.qtext p:last-child{margin-bottom:0}
+.opts{display:flex; flex-direction:column; gap:8px}
+.opt{
+  display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left;
+  background:#fbfcfe; border:1.5px solid var(--line); border-radius:12px; padding:11px 12px;
+  font-size:var(--f-opt); line-height:1.6; transition:background .13s, border-color .13s;
+}
+.opt:active{background:#f2f6fb}
+.opt .k{
+  flex:0 0 auto; min-width:24px; height:24px; padding:0 5px; border-radius:7px; background:#eef2f7; color:var(--ink2);
+  display:grid; place-items:center; font-size:12.5px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums;
+}
+.opt .v{flex:1; min-width:0}
+.opt.sel{background:color-mix(in srgb,var(--a) 8%,#fff); border-color:var(--accent)}
+.opt.sel .k{background:var(--accent); color:#fff}
+.opt.right{background:var(--okbg); border-color:#8fcfb2}
+.opt.right .k{background:var(--ok); color:#fff}
+.opt.wrong{background:var(--badbg); border-color:#eeb3a6}
+.opt.wrong .k{background:var(--bad); color:#fff}
+.opt.dim{opacity:.66}
+.exambar{
+  position:sticky; bottom:0; z-index:25; margin:14px -16px -16px; padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.96); backdrop-filter:blur(10px); border-top:1px solid var(--line);
+  display:flex; align-items:center; gap:8px;
+}
+.exambar .mid{flex:1; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.3}
+.exambar .btn{padding:9px 12px}
+.pauseveil{
+  position:fixed; inset:0; z-index:70; background:rgba(15,25,35,.62); backdrop-filter:blur(6px);
+  display:grid; place-items:center; padding:20px;
+}
+.pauseveil .box{background:#fff; border-radius:22px; padding:26px 22px; text-align:center; max-width:340px; width:100%}
+.pauseveil .box .big{font-size:40px; margin-bottom:6px}
+
+/* ---------- OMR ---------- */
+.modal{position:fixed; inset:0; z-index:80; background:rgba(15,25,35,.55); backdrop-filter:blur(4px); display:flex; align-items:flex-end; justify-content:center; padding:0}
+@media(min-width:700px){.modal{align-items:center; padding:20px}}
+.modal .sheet{background:#fff; width:100%; max-width:640px; max-height:90vh; overflow:auto; border-radius:22px 22px 0 0; padding:18px}
+@media(min-width:700px){.modal .sheet{border-radius:22px}}
+.modal h3{font-size:16.5px; margin-bottom:4px}
+.omr{display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin:12px 0}
+@media(min-width:520px){.omr{grid-template-columns:repeat(10,1fr)}}
+.omr .c{
+  border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 0 6px; text-align:center;
+  font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.15;
+}
+.omr .c small{display:block; font-size:9.5px; font-weight:700; color:var(--faint); letter-spacing:-.02em}
+.omr .c.ans{background:color-mix(in srgb,var(--a) 88%,#fff); border-color:var(--a); color:#fff}
+.omr .c.ans small{color:rgba(255,255,255,.75)}
+.omr .c.flg{background:#fdf6e7; border-color:#efdbae}
+.omr .c.flg small{color:var(--flag)}
+.omr .c.right{background:var(--okbg); border-color:#bfe3d2; color:var(--ok)}
+.omr .c.wrong{background:var(--badbg); border-color:#f0c8bf; color:var(--bad)}
+.omr .c.blank{border-style:dashed}
+.legend{display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted)}
+.legend i{display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:4px; vertical-align:-1px}
+
+/* ---------- result ---------- */
+.scorehero{
+  border-radius:22px; padding:22px; color:#fff; position:relative; overflow:hidden;
+  background:linear-gradient(145deg,var(--a) 0%, color-mix(in srgb,var(--a) 70%, #000) 100%);
+  box-shadow:0 24px 44px -32px color-mix(in srgb,var(--a) 90%,transparent);
+}
+.scorehero .lbl{font-size:11.5px; letter-spacing:.14em; opacity:.82; font-weight:700}
+.scorehero .big{display:flex; align-items:baseline; gap:6px; margin:4px 0 2px}
+.scorehero .big b{font-family:var(--serif); font-size:56px; line-height:1; letter-spacing:-.02em}
+.scorehero .big span{font-size:17px; opacity:.82}
+.scorehero .rowstat{display:flex; gap:14px; flex-wrap:wrap; font-size:13px; opacity:.96; margin-top:8px}
+.scorehero .rowstat b{font-size:15px}
+.dt{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:1px}
+.dt.ok{background:#3fbd86} .dt.mid{background:#e6bc4a} .dt.up{background:#e59247} .dt.low{background:#cf5f4a}
+.scorehero .diag{display:inline-flex; align-items:center; gap:7px; margin-top:10px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.26); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:800}
+.progrow{display:grid; grid-template-columns:118px 1fr 62px; gap:9px; align-items:center; font-size:13px; padding:5px 0}
+.progrow .l{font-weight:700; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.progrow .r{text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px}
+.progrow .bar{height:6px}
+.gridmap{display:grid; grid-template-columns:repeat(auto-fill,minmax(46px,1fr)); gap:6px; margin-top:8px}
+.gridmap .g{border-radius:9px; border:1px solid var(--line); padding:6px 0; text-align:center; font-size:12.5px; font-weight:800; font-variant-numeric:tabular-nums}
+.gridmap .g small{display:block; font-size:9.5px; font-weight:700}
+.gridmap .g.right{background:var(--okbg); border-color:#bfe3d2; color:var(--ok)}
+.gridmap .g.wrong{background:var(--badbg); border-color:#f0c8bf; color:var(--bad)}
+.gridmap .g.blank{background:#f1f4f8; border-style:dashed; color:var(--faint)}
+.rx{display:flex; gap:11px; padding:12px 0; border-bottom:1px solid var(--line2)}
+.rx:last-child{border-bottom:0}
+.rx .n{flex:0 0 auto; width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font-size:12px; font-weight:800; background:color-mix(in srgb,var(--a) 10%,#fff); color:var(--accent)}
+.rx .b{flex:1; min-width:0}
+.rx .b b{display:block; font-size:13.5px}
+.rx .b p{margin:2px 0 0; font-size:13px; color:var(--ink2); line-height:1.6}
+
+/* ---------- review ---------- */
+.revcard{border:1px solid var(--line); border-radius:16px; background:#fff; margin-bottom:10px; overflow:hidden}
+.revcard > summary{cursor:pointer; list-style:none; padding:12px 14px; display:flex; align-items:center; gap:9px; font-size:14px}
+.revcard > summary::-webkit-details-marker{display:none}
+.revcard[open] > summary{border-bottom:1px solid var(--line2); background:#fbfcfe}
+.revbody{padding:14px}
+.badge{font-size:11.5px; font-weight:800; border-radius:7px; padding:2px 8px; border:1px solid; white-space:nowrap}
+.badge.ok{background:var(--okbg); border-color:#c6e6d7; color:var(--ok)}
+.badge.bad{background:var(--badbg); border-color:#f3cdc5; color:var(--bad)}
+.badge.grey{background:#f1f4f8; border-color:var(--line); color:var(--muted)}
+.exbox{border:1px solid var(--line2); border-radius:14px; padding:13px 14px; margin-top:12px; background:#fbfcfe; font-size:14px; line-height:1.72}
+.exbox .lab{font-size:11.5px; font-weight:800; letter-spacing:.05em; color:var(--muted); margin-bottom:5px}
+.exbox.key{background:#f1f7f3; border-color:#d8ebe1}
+.exbox.trap{background:#fdf6e7; border-color:#f0e0bb}
+.whylist{margin:8px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px}
+.whylist li{display:flex; gap:8px; font-size:13.5px; line-height:1.65}
+.whylist li .b{flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:#eef2f7; color:var(--ink2); display:grid; place-items:center; font-size:11.5px; font-weight:800; margin-top:1px}
+.whylist li.isok .b{background:var(--ok); color:#fff}
+.myans{font-size:13px; color:var(--muted)}
+.ansline{display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin-top:6px}
+.ansline b{font-variant-numeric:tabular-nums}
+
+/* ---------- vocab ---------- */
+.vwrap{display:grid; gap:14px; grid-template-columns:1fr}
+@media(min-width:900px){.vwrap{grid-template-columns:1fr 320px; align-items:start}}
+.flip{perspective:1500px; height:clamp(310px,48vh,430px)}
+.flip .inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.flip.flipped .inner{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:22px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow);
+  padding:22px; overflow:auto; display:flex; flex-direction:column;
+}
+.face.back{transform:rotateY(180deg); padding:18px 20px}
+.word{font-family:var(--serif); font-size:var(--f-word); font-weight:600; letter-spacing:-.02em; line-height:1.1; word-break:break-word}
+.pos{font-size:12px; font-weight:800; color:var(--accent); background:color-mix(in srgb,var(--a) 9%,#fff); border-radius:7px; padding:2px 9px; align-self:flex-start}
+.mean{font-size:var(--f-mean); font-weight:800; letter-spacing:-.02em; line-height:1.4}
+.vlbl{font-size:11px; font-weight:800; letter-spacing:.07em; color:var(--faint); margin:12px 0 4px}
+.mnemo{font-size:14.5px; line-height:1.7; background:#fdf9ee; border:1px solid #f2e4c2; border-radius:12px; padding:11px 13px}
+.syn{display:flex; flex-wrap:wrap; gap:5px; margin-top:4px}
+.syn span{font-size:12.5px; background:#f2f6fb; border:1px solid #e3ecf6; border-radius:999px; padding:3px 10px; color:var(--ink2); font-weight:600}
+.exs{font-size:14px; line-height:1.65}
+.exs .en{font-family:var(--serif); font-size:15.5px}
+.exs .ko{color:var(--muted); font-size:13px}
+.vbtns{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.vnav{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.vcount{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.vlist{max-height:440px; overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff}
+.vlist .r{display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; padding:8px 11px; border-bottom:1px solid var(--line2); font-size:13px; cursor:pointer}
+.vlist .r:last-child{border-bottom:0}
+.vlist .r b{font-family:var(--serif); font-size:14.5px}
+.vlist .r .m{color:var(--muted); font-size:12px; text-align:right}
+.vlist .r .st{font-size:10px; font-weight:800; border-radius:6px; padding:1px 6px}
+.vlist .r .st.k{background:var(--okbg); color:var(--ok)}
+.vlist .r .st.u{background:#fdf6e7; color:var(--flag)}
+.vlist .r .st.n{background:#f1f4f8; color:var(--faint)}
+@media(max-width:520px){.vlist .r .m{max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}}
+
+/* ---------- grammar ---------- */
+.gcard{background:#fff; border:1px solid var(--line); border-radius:16px; padding:15px 16px; margin-bottom:10px}
+.gcard h4{font-size:15px; display:flex; gap:8px; align-items:baseline}
+.gcard h4 .n{font-size:11.5px; color:var(--gold); font-weight:800}
+.gcard ul{margin:8px 0 0; padding-left:1.1em; font-size:14px; line-height:1.7}
+.gcard ul li{margin:.2em 0}
+.gcards{display:grid; gap:10px; grid-template-columns:1fr}
+@media(min-width:820px){.gcards{grid-template-columns:1fr 1fr}}
+.oxs{margin-top:10px; display:flex; flex-direction:column; gap:6px}
+.ox{display:flex; gap:9px; font-size:13.5px; line-height:1.6; padding:7px 10px; border-radius:9px; background:#fbfcfe; border:1px solid var(--line2)}
+.ox .t{flex:0 0 auto; font-weight:900; width:15px; text-align:center}
+.ox.o .t{color:var(--ok)} .ox.x .t{color:var(--bad)}
+.ox .s{font-family:var(--serif); font-size:14.5px}
+.quizbox{background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px}
+.qsent{font-family:var(--serif); font-size:19px; line-height:1.7; min-height:90px; margin:10px 0 16px}
+.oxbtn{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.oxbtn button{padding:18px; font-size:22px; font-weight:900; border-radius:14px; border:1.5px solid var(--line); background:#fff}
+.oxbtn button.o{border-color:#c6e6d7; color:var(--ok)}
+.oxbtn button.x{border-color:#f3cdc5; color:var(--bad)}
+.oxbtn button.right{background:var(--okbg); border-color:#8fcfb2}
+.oxbtn button.wrong{background:var(--badbg); border-color:#eeb3a6}
+.gtop{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px}
+
+/* ---------- strategy ---------- */
+.stg{font-size:var(--f-stg); line-height:1.75}
+.stg h3{font-size:17px; margin:26px 0 9px; padding-top:4px; display:flex; align-items:center; gap:8px}
+.stg h3 .n{font-size:11px; letter-spacing:.05em; color:#fff; background:var(--accent); border-radius:6px; padding:2px 8px; font-weight:800}
+.stg h3:first-of-type{margin-top:4px}
+.stg h4{font-size:14.5px; margin:16px 0 6px; color:var(--ink2)}
+.stg p{line-height:1.78}
+.stg .lead{color:var(--muted); font-size:13px; margin-bottom:8px}
+.stg ul{margin:.2em 0 .9em; padding-left:1.15em}
+.stg li{margin:.28em 0; line-height:1.75}
+.stg .kpi{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0}
+@media(min-width:640px){.stg .kpi{grid-template-columns:repeat(4,1fr)}}
+.stg .kpi div{background:#fff; border:1px solid var(--line); border-radius:13px; padding:10px 12px}
+.stg .kpi b{display:block; font-size:16px; letter-spacing:-.02em}
+.stg .kpi span{font-size:11.5px; color:var(--muted)}
+.stg .no{display:flex; gap:9px; margin:.6em 0; line-height:1.72}
+.stg .no .i{flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:#fdf6e7; color:var(--gold); font-size:11.5px; font-weight:800; display:grid; place-items:center; margin-top:2px}
+.stgnav{display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; margin-bottom:4px; scrollbar-width:none}
+.stgnav::-webkit-scrollbar{display:none}
+.stgnav a{flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--ink2); text-decoration:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); z-index:120;
+  background:#16212e; color:#fff; font-size:13.5px; font-weight:700; padding:11px 17px; border-radius:12px;
+  opacity:0; pointer-events:none; transition:.24s ease; max-width:88vw; text-align:center;
+}
+#toast.on{opacity:1; transform:translate(-50%,0)}
+
+/* ---------- footer ---------- */
+.foot{margin-top:26px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); line-height:1.75}
+.foot b{color:var(--muted)}
+.sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0}
+@media(min-width:1000px){
+  .exambody:not(.two) .qcol{display:grid; grid-template-columns:1fr 1fr; gap:11px; align-items:start}
+  .exambody:not(.two) .qcol > .card{grid-column:1 / -1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="in">
+    <div class="logo">
+      <span class="badge">🐂</span>
+      <div>
+        <div class="t1">건국대 편입영어</div>
+        <div class="t2">KONKUK · 실전 모의고사</div>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <button class="fsbtn" data-act="fs-cycle" title="글자 크기 바꾸기" aria-label="글자 크기 바꾸기">
+      <b>가</b><span class="lvl" id="fsLbl">보통</span>
+    </button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="메뉴">
+    <button class="tab" data-tab="home" role="tab" aria-selected="true">홈</button>
+    <button class="tab" data-tab="exam" role="tab" aria-selected="false">모의고사</button>
+    <button class="tab" data-tab="vocab" role="tab" aria-selected="false">어휘 45</button>
+    <button class="tab" data-tab="grammar" role="tab" aria-selected="false">문법 18</button>
+    <button class="tab" data-tab="strategy" role="tab" aria-selected="false">전략</button>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+    <section data-view="home"><div id="homeRoot"></div></section>
+
+    <section data-view="exam"><div id="examRoot"></div></section>
+
+    <section data-view="vocab"><div id="vocabRoot"></div></section>
+
+    <section data-view="grammar"><div id="grammarRoot"></div></section>
+
+    <section data-view="strategy">
+      <div class="card pad">
+        <div class="row wrapf" style="margin-bottom:8px">
+          <h2 style="font-size:19px">유형 해부 · 꿀팁 · 전략</h2>
+          <span class="spacer"></span>
+          <span class="chip">읽기 자료</span>
+        </div>
+        <div class="stg">
+<p class="lead">2027학년도 최종 모집요강(2026.11. 게시)과 2026학년도 인문·예체능계 A형 문제지를 문항 단위로 대조했습니다. 문제지에 인쇄된 배점 표기와 유형 배열을 근거로 정리했습니다.</p>
+
+<div class="stgnav">
+  <a href="#k1">시험 제원</a><a href="#k2">문항 배치</a><a href="#k3">60분 배분</a>
+  <a href="#k4">건국대 스타일</a><a href="#k5">70점 설계</a><a href="#k6">5지선다 소거</a>
+  <a href="#k7">(A)~(E) 정복</a><a href="#k8">함정 10</a><a href="#k9">합격선 추정</a>
+</div>
+
+<h3 id="k1"><span class="n">1-1</span>확정된 시험 제원 — 2027 최종 요강</h3>
+<div class="tbl-wrap"><table class="tbl tbl-src">
+<thead><tr><th>항목</th><th>건국대 인문·예체능계열</th><th>근거</th></tr></thead>
+<tbody>
+<tr><td>시험일</td><td><b>2026. 12. 24.(목) 10:00~11:00</b> (입실 시간은 고사 3~4일 전 공고)</td><td>2027 요강 전형일정</td></tr>
+<tr><td>원서접수</td><td><b>2026. 12. 1.(화) 10:00 ~ 12. 3.(목) 17:00</b></td><td>2027 요강</td></tr>
+<tr><td>과목</td><td>영어 단일 (자연계열은 영어 20 + 수학 20)</td><td>2027 요강</td></tr>
+<tr><td>문항·시간</td><td><b>40문항 · 60분</b> (문항당 평균 90초)</td><td>2027 요강</td></tr>
+<tr><td>선택지</td><td><b>5지선다형</b></td><td>2027 요강</td></tr>
+<tr><td>배점</td><td>100점 · <b>1~20번 2점(40점) + 21~40번 3점(60점)</b></td><td>요강 문항·배점 / 2026 문제지</td></tr>
+<tr><td>1단계</td><td>필답고사 100% (모집인원의 7배수)</td><td>2027 요강</td></tr>
+<tr><td>2단계</td><td>1단계 70%(700) + 서류평가 30%(300)</td><td>2027 요강</td></tr>
+<tr><td>동점 처리</td><td>1순위 — 필기고사 영어 <b>3점 문항 다득점</b></td><td>2027 요강</td></tr>
+</tbody></table></div>
+<div class="note"><span class="t">출제내용 — 요강에 적힌 그대로</span>요강은 영어 출제내용을 <b>‘편입 후 전공서적을 영어로 읽을 수 있는 능력을 측정하기 위하여 독해력 중심으로 평가, 수능·토익 독해 문제 형식으로 어휘력·독해력·추론·문법 등 출제’</b>라고 밝히고 있습니다. ① 독해력 중심 ② 어휘력·추론·문법을 독해 형식 안에서 ③ 5지선다. 회화·듣기·작문은 범위에 없습니다.</div>
+
+<h3 id="k2"><span class="n">1-2</span>2026학년도 실제 문항 배치 (모의고사가 따른 표)</h3>
+<div class="tbl-wrap"><table class="tbl t5">
+<thead><tr><th>구간</th><th>지시문</th><th class="c">문항</th><th class="c">배점</th></tr></thead>
+<tbody>
+<tr><td>1~5</td><td>밑줄 친 어휘와 의미가 가장 가까운 것을 고르시오</td><td class="num">5</td><td class="num">2점</td></tr>
+<tr><td>6~15</td><td>빈칸에 들어갈 가장 적절한 단어 (단문)</td><td class="num">10</td><td class="num">2점</td></tr>
+<tr><td>16~19</td><td>빈칸에 들어갈 단어 (한 단락 지문)</td><td class="num">4</td><td class="num">2점</td></tr>
+<tr><td>20</td><td>빈칸에 들어갈 말 (구·절 단위)</td><td class="num">1</td><td class="num">2점</td></tr>
+<tr><td>21~24</td><td>밑줄 친 (A)~(E) 중 어법상 옳지 않은 것</td><td class="num">4</td><td class="num">3점</td></tr>
+<tr><td>25~26</td><td>밑줄 친 (A)~(E) 중 문맥상 자연스럽지 않은 것</td><td class="num">2</td><td class="num">3점</td></tr>
+<tr><td>27</td><td>글의 흐름과 어울리지 않는 문장</td><td class="num">1</td><td class="num">3점</td></tr>
+<tr><td>28</td><td>문장이 들어갈 위치</td><td class="num">1</td><td class="num">3점</td></tr>
+<tr><td>29</td><td>(A)(B)(C)에 들어갈 단어 짝</td><td class="num">1</td><td class="num">3점</td></tr>
+<tr><td>30</td><td>글의 주제</td><td class="num">1</td><td class="num">3점</td></tr>
+<tr><td>31~32</td><td>내용과 일치/불일치 (한글 선지)</td><td class="num">2</td><td class="num">3점</td></tr>
+<tr><td>33~34</td><td>지문 세트 — 어법 + 주제</td><td class="num">2</td><td class="num">3점</td></tr>
+<tr><td>35~36</td><td>지문 세트 — 주제 + 문맥 부적절</td><td class="num">2</td><td class="num">3점</td></tr>
+<tr><td>37~38</td><td>지문 세트 — 제목 + 문맥 부적절</td><td class="num">2</td><td class="num">3점</td></tr>
+<tr><td>39~40</td><td>지문 세트 — 문맥 부적절 + 연결어</td><td class="num">2</td><td class="num">3점</td></tr>
+<tr class="sum"><td>합계</td><td></td><td class="num">40</td><td class="num">100점</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap" style="margin-top:10px"><table class="tbl t5">
+<thead><tr><th>영역(유형 기준)</th><th class="c">문항</th><th class="c">배점</th><th class="c">비중</th></tr></thead>
+<tbody>
+<tr><td>어휘 — 동의어</td><td class="num">5</td><td class="num">10점</td><td class="num">10%</td></tr>
+<tr><td>빈칸 추론(논리완성)</td><td class="num">15</td><td class="num">30점</td><td class="num">30%</td></tr>
+<tr><td>어법 — (A)~(E)</td><td class="num">5</td><td class="num">15점</td><td class="num">15%</td></tr>
+<tr><td>문맥 부적절 — (A)~(E)</td><td class="num">5</td><td class="num">15점</td><td class="num">15%</td></tr>
+<tr><td>독해 — 주제·제목·삽입·흐름·일치·연결어</td><td class="num">10</td><td class="num">30점</td><td class="num">30%</td></tr>
+</tbody></table></div>
+<div class="note warn"><span class="t">숫자로 보는 건국대의 성격</span>
+<b>논리완성이 15문항(30점)</b>입니다. 어휘력만으로는 절반도 못 풉니다. 빈칸 앞뒤의 대조·인과·예시 신호를 읽는 훈련이 점수의 30%를 좌우합니다.<br>
+<b>(A)~(E) 다섯 곳에서 틀린 것을 고르는 유형이 10문항(30점)</b>입니다. 5지선다인데 다섯 개의 밑줄을 각각 판정해야 하므로 한 문항에 실제로는 5번의 판단이 필요합니다. 이 유형의 속도가 곧 총점입니다.<br>
+<b>1~20번이 40점, 21~40번이 60점</b>입니다. 20번까지에서 시간을 다 쓰면 남은 60점을 놓칩니다.</div>
+
+<h3 id="k3"><span class="n">1-3</span>60분 시간 배분표</h3>
+<div class="tbl-wrap"><table class="tbl t5">
+<thead><tr><th>시간</th><th>구간</th><th class="c">문항</th><th class="c">점수</th><th>운영 지침</th></tr></thead>
+<tbody>
+<tr><td>00:00~04:00</td><td>1~5 어휘 동의어</td><td class="num">5</td><td class="num">10점</td><td>문항당 45초. 모르면 소거 후 찍고 넘어간다</td></tr>
+<tr><td>04:00~18:00</td><td>6~15 단문 빈칸</td><td class="num">10</td><td class="num">20점</td><td>문항당 80초. 빈칸 앞뒤 한 줄만 본다</td></tr>
+<tr><td>18:00~27:00</td><td>16~20 단락 빈칸</td><td class="num">5</td><td class="num">10점</td><td>단락당 100초. 첫 문장과 마지막 문장 먼저</td></tr>
+<tr><td>27:00~35:00</td><td>21~26 어법·문맥</td><td class="num">6</td><td class="num">18점</td><td>문항당 80초. (A)~(E)를 한 번에 훑는다</td></tr>
+<tr><td>35:00~44:00</td><td>27~32 삽입·흐름·주제·일치</td><td class="num">6</td><td class="num">18점</td><td>문항당 90초. 지시어와 연결어만 본다</td></tr>
+<tr><td>44:00~57:00</td><td>33~40 지문 세트</td><td class="num">8</td><td class="num">24점</td><td>지문 4개 × 3분 15초</td></tr>
+<tr><td>57:00~60:00</td><td>검토</td><td class="num">—</td><td class="num">—</td><td>마킹 누락만 확인</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>1~20번은 27분 안에.</b> 여기서 넘기면 3점 문항 20개를 33분에 풀어야 합니다. 문항당 99초로는 (A)~(E) 유형을 감당할 수 없습니다.</li>
+<li><b>5지선다는 ‘정답 찾기’가 아니라 ‘오답 지우기’입니다.</b> 확실한 오답 2개를 먼저 지우고 남은 3개에서 판단하세요.</li>
+<li><b>33~40번은 지문 4개</b>입니다. 지문마다 문항이 2개씩 붙어 있으므로, 두 문항의 발문을 함께 보고 들어가면 두 번째 읽기가 사라집니다.</li>
+</ul>
+
+<h3 id="k4"><span class="n">1-4</span>지문에서 확인한 건국대 스타일 8</h3>
+<div class="no"><span class="i">1</span><span><b>어휘 난도가 편입 최상위권</b> — 2026 동의어의 밑줄 어휘는 solitary·conspicuous·covertly·indigenous·rudimentary였고, 선지에는 skittish·aberrant·esoteric·asinine·impervious처럼 최상급이 배치되었습니다. <b>정답 단어보다 오답 단어가 더 어렵습니다.</b></span></div>
+<div class="no"><span class="i">2</span><span><b>빈칸은 ‘한 문장 안의 인과’로 푼다</b> — 6~15번 단문은 because·since·rather than·whereas 같은 신호가 한 문장 안에 다 들어 있습니다. 문장 전체를 해석하지 말고 신호어 양쪽만 읽으면 80초 안에 끝납니다.</span></div>
+<div class="no"><span class="i">3</span><span><b>(A)~(E) 문맥 부적절이 시그니처</b> — 25·26·36·38·39번 다섯 문항. 문법은 맞는데 <b>방향이 반대인 단어</b>를 찾는 문제입니다. 결점을 말하는 문단에서 ‘efficient’가 튀어나옵니다.</span></div>
+<div class="no"><span class="i">4</span><span><b>어법은 ‘다섯 곳 중 하나’</b> — 21~24번과 33번. 2026에는 수일치, 전치사 관용(Despite of), 관계대명사(that → what), 어형(unattaching → unattached)이 나왔습니다.</span></div>
+<div class="no"><span class="i">5</span><span><b>한글 선지 문항이 두 개</b> — 31·32번은 지문 내용을 한국어 선지로 확인합니다. 숫자·연도·주체를 바꿔 놓으므로, 숫자와 행위 주체를 표시하며 읽어야 합니다.</span></div>
+<div class="no"><span class="i">6</span><span><b>지문은 110~196단어</b> — 수험가 실측 기준(2차 자료)입니다. 2문항 세트 지문이 짧고, 문항 수가 늘어도 지문이 크게 길어지지 않습니다. <b>한 지문에 2문항</b>이 기본 단위입니다.</span></div>
+<div class="no"><span class="i">7</span><span><b>유형 배열이 해마다 바뀐다</b> — 2026은 어휘·논리 → 어법 → 독해 순이었지만 2025 B형은 동의어 4·논리 16·문법 2·독해 18이었습니다(2차 자료). 번호로 유형을 짐작하지 말고 지시문을 먼저 읽으세요.</span></div>
+<div class="no"><span class="i">8</span><span><b>배점이 뒤에 몰려 있다</b> — 1~20번 40점, 21~40번 60점. 20번까지의 실수는 상대적으로 작고 21번 이후의 실수는 큽니다. 시간이 없으면 <b>앞을 버리고 뒤를 살리세요.</b></span></div>
+
+<h3 id="k5"><span class="n">1-5</span>70점 설계 — 어디서 몇 점을 가져올까</h3>
+<p class="small muted">건국대는 커트라인을 공개하지 않습니다. 다만 1단계가 7배수이고 2단계에 서류 30%가 붙으므로, 필답에서 70점 안팎을 만들어 두면 2단계에서 뒤집을 여지가 생깁니다.</p>
+<div class="tbl-wrap"><table class="tbl t5">
+<thead><tr><th>구간</th><th class="c">문항</th><th class="c">배점</th><th class="c">목표</th><th>전략</th></tr></thead>
+<tbody>
+<tr><td>1~20 (2점 구간)</td><td class="num">20</td><td class="num">40점</td><td class="num">30점</td><td>어휘 5문항 중 4, 빈칸 15문항 중 11</td></tr>
+<tr><td>21~26 (어법·문맥)</td><td class="num">6</td><td class="num">18점</td><td class="num">12점</td><td>6문항 중 4 — (A)~(E) 중 명백한 것만</td></tr>
+<tr><td>27~32 (삽입·흐름·주제·일치)</td><td class="num">6</td><td class="num">18점</td><td class="num">12점</td><td>6문항 중 4 — 지시어·연결어로 절반 해결</td></tr>
+<tr><td>33~40 (지문 세트)</td><td class="num">8</td><td class="num">24점</td><td class="num">16점</td><td>8문항 중 5~6 — 지문 4개 중 3개 완전 정독</td></tr>
+<tr class="sum"><td>합계</td><td class="num">40</td><td class="num">100점</td><td class="num">70점</td><td></td></tr>
+</tbody></table></div>
+<ul>
+<li><b>가장 빨리 오르는 곳은 6~20번(30점)</b>입니다. 한 문장 또는 한 단락 안에서 답이 결정되므로, 어휘와 신호어만 잡히면 15문항 중 11~12문항까지 올라갑니다.</li>
+<li><b>가장 어려운 곳은 21~26번</b>입니다. 5지선다인데 다섯 개의 밑줄을 판정해야 해서 시간이 두 배로 듭니다.</li>
+<li><b>33~40번은 버리지 마세요.</b> 24점이고 지문이 110~196단어로 짧습니다. 지문 하나를 완전히 이해하면 2문항이 함께 풀립니다.</li>
+</ul>
+<div class="note"><span class="t">점수 계산 예시 — 70점은 이런 모양</span>1~20번 30점(15문항) + 21~26번 12점(4문항) + 27~32번 12점(4문항) + 33~40번 16점(5~6문항) = <b>70점</b>. 즉 40문항 중 28~29문항을 맞히면 됩니다. 12문항은 틀려도 되는 시험이고, 그 12문항을 ‘어디서 틀릴지’ 미리 정해 두는 것이 60분 운영의 핵심입니다.</div>
+
+<h3 id="k6"><span class="n">1-6</span>5지선다 소거 프로토콜</h3>
+<div class="tbl-wrap"><table class="tbl t5">
+<thead><tr><th>단계</th><th>할 일</th><th class="c">시간</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>발문에서 묻는 것을 한 단어로 정한다(주제/일치/어법/문맥)</td><td class="num">5초</td><td>유형마다 보는 곳이 다르다</td></tr>
+<tr><td>2</td><td>선지 5개에서 ‘절대 아닌 것’ 2개를 지운다</td><td class="num">20초</td><td>반대 방향·범위 초과·주체 불일치</td></tr>
+<tr><td>3</td><td>남은 3개를 지문의 근거 문장과 대조한다</td><td class="num">40초</td><td>근거 문장 1개면 충분하다</td></tr>
+<tr><td>4</td><td>두 개가 남으면 ‘더 약한 진술’을 고른다</td><td class="num">10초</td><td>시험은 지문에 없는 단정을 오답으로 만든다</td></tr>
+<tr><td>5</td><td>그래도 모르면 찍고 표시한다</td><td class="num">5초</td><td>2분을 쓰면 3점 문항 하나를 잃는다</td></tr>
+</tbody></table></div>
+<div class="note warn"><span class="t">선지 소거에 바로 쓰는 세 가지 신호</span>
+<b>범위</b> — all / every / never / only가 있으면 지문에 같은 단어가 있는지 확인. 없으면 오답입니다.<br>
+<b>방향</b> — decline/increase, before/after, cause/result가 뒤집힌 선지가 절반입니다.<br>
+<b>주체</b> — 누가 했는지(연구자·정부·기업·소비자)를 바꿔 놓은 선지가 나머지 절반입니다.</div>
+
+<h3 id="k7"><span class="n">1-7</span>(A)~(E) 유형 완전 정복</h3>
+<p class="small muted">건국대에서 10문항(30점)이 이 형식입니다. 어법 5문항은 ‘문법 오류’, 문맥 5문항은 ‘방향 오류’를 찾습니다. 두 가지를 구분하는 것만으로 속도가 두 배가 됩니다.</p>
+<div class="tbl-wrap"><table class="tbl t5">
+<thead><tr><th>구분</th><th>찾는 것</th><th>판정 순서</th><th>대표 함정</th></tr></thead>
+<tbody>
+<tr><td>어법 (A)~(E)</td><td>문법적으로 틀린 한 곳</td><td>① 수일치 ② 병렬 ③ 관계사·전치사 ④ 분사·어형 ⑤ 시제</td><td>문장 끝 (E)에 수일치 오류를 숨긴다</td></tr>
+<tr><td>문맥 (A)~(E)</td><td>문맥상 방향이 반대인 한 곳</td><td>① 앞뒤 문장의 평가(+/-) ② 접속어 ③ 콜론·대시 뒤 설명</td><td>문법은 완벽한데 뜻만 반대인 형용사·부사</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>(E)까지 반드시 읽으세요.</b> 2026 어법 문항 네 개 중 두 개의 정답이 (B)·(E)였습니다. (A)~(C)에서 답을 찾았다고 멈추면 틀립니다.</li>
+<li><b>문맥 문항은 ‘긍정/부정’만 표시하세요.</b> 각 밑줄 옆에 + 또는 −를 적고, 문단 흐름과 반대인 곳을 찾으면 됩니다. 단어 뜻을 몰라도 절반은 풀립니다.</li>
+<li><b>두 개가 의심되면 더 명백한 쪽</b>을 고릅니다. 시험지는 정답이 하나만 성립하도록 쓰였으므로, 해석이 갈리는 쪽은 오답일 가능성이 큽니다.</li>
+</ul>
+
+<h3 id="k8"><span class="n">1-8</span>복수 정답 소지를 만드는 함정 10</h3>
+<div class="no"><span class="i">1</span><span><b>정답보다 어려운 오답 단어</b> — 모르는 단어를 ‘오답’으로 단정하기 쉽습니다. 모르는 단어는 소거 근거가 아닙니다.</span></div>
+<div class="no"><span class="i">2</span><span><b>문법은 맞고 뜻만 반대</b> — 문맥 부적절 유형은 문법 오류가 없습니다. 문법으로 접근하면 시간만 잃습니다.</span></div>
+<div class="no"><span class="i">3</span><span><b>(A)~(E) 중 두 곳이 어색해 보임</b> — 해석이 갈리는 곳은 대개 정상입니다. 시험지는 ‘명백한 오류’ 하나만 남기고 씁니다.</span></div>
+<div class="no"><span class="i">4</span><span><b>콤마 + that</b> — 비제한적 관계절에서 that을 쓰면 오류입니다. 눈에 잘 띄지 않아 놓치기 쉽습니다.</span></div>
+<div class="no"><span class="i">5</span><span><b>전치사 관용</b> — credited with, accused of, deprived of, despite. 전치사 하나로 정답이 갈립니다.</span></div>
+<div class="no"><span class="i">6</span><span><b>수일치 미끼</b> — 주어와 동사 사이에 긴 수식어를 넣어 동사를 헷갈리게 합니다.</span></div>
+<div class="no"><span class="i">7</span><span><b>범위를 넓힌 진술</b> — ‘일부’ → ‘모두’. all/every/only가 있으면 지문에서 확인합니다.</span></div>
+<div class="no"><span class="i">8</span><span><b>숫자·연도 바꾸기</b> — 한글 선지에서 5.86달러를 16센트로, 1914년을 1918년으로 바꿔 놓습니다.</span></div>
+<div class="no"><span class="i">9</span><span><b>주체 바꾸기</b> — ‘승무원이 실었다’ → ‘철도 회사가 주도했다’. 누가 했는지가 바뀌면 오답입니다.</span></div>
+<div class="no"><span class="i">10</span><span><b>연결어 문제에서 같은 방향</b> — However가 필요한 자리에 Additionally를 넣어 ‘문법은 맞지만 흐름이 틀린’ 선지를 만듭니다.</span></div>
+
+<h3 id="k9"><span class="n">1-9</span>합격선은 어디쯤인가 (비공식 추정)</h3>
+<p>건국대도 필답 커트라인을 공개하지 않습니다. 학원·커뮤니티에서 모인 체감 컷은 <b>인문계 80점 후반~90점 초반</b>으로, 인서울에서 가장 높은 축에 속합니다. 이유는 두 가지입니다. 지문이 110~196단어로 짧고 어휘 난도가 높아 <b>원점수가 높게 형성</b>되고, 1단계가 7배수라 <b>상위권이 그대로 몰리기</b> 때문입니다.</p>
+<p>그래서 이 앱은 <b>90점 이상을 안정권</b>, <b>84~89점을 적정·경합권</b>, <b>78~83점을 상향·보완 필요</b>, <b>78점 미만을 기초 보완</b>으로 진단합니다. 모의고사는 실제 시험과 난이도가 다르므로 <b>±5점의 오차</b>를 두고 보세요.</p>
+<p class="small muted">2027학년도 인문계 학사편입 모집인원(요강 p.1) — 경영학과 5명, 경제학과 2명, 국제무역학과 2명, 행정학과 2명, 정치외교학과 1명, 응용통계학과 1명, 영어영문학과 1명, 국어국문학과 1명, 중어중문학과 1명, 철학과 1명, 사학과 1명, 지리학과 1명, 미디어커뮤니케이션학과 1명, 문화콘텐츠학과 1명, 기술경영학과 1명, 부동산학과 1명, 의상디자인학과(인문) 1명. <b>자리가 많은 곳(경영 5명)</b>이 경쟁이 덜하고, <b>1명짜리 학과</b>는 지원자 한 명 차이로 결과가 갈립니다.</p>
+<div class="note warn"><span class="t">확인한 것 / 확인하지 못한 것</span>
+<b>확인</b> — 2027 최종 요강의 40문항·60분·5지선다·100점, 2점/3점 배점, 1단계 7배수·2단계 70+30, 동점 시 3점 문항 다득점, 원서접수 12.1~12.3, 필기 12.24, 인문계 학사 모집인원.<br>
+<b>미확인</b> — 2027학년도 실제 배점 배치(2026 A형 표를 따름), 학과별 경쟁률, 커트라인. 원서접수 전 입학처 공지로 다시 확인하세요.</div>
+</div>
+
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.__CFG__ = {"id":"kku","school":"건국대","schoolEn":"KONKUK","emoji":"🐂","kicker":"2027학년도 인서울 인문계 학사편입 대비","subtitle":"40문항·60분·5지선다 실전 모의고사 · 어휘 45 · 문법 18 · 유형 해부와 합격 전략","facts":["40문항","60분","5지선다","2점·3점","2026.12.24(목) 필기"],"total":40,"minutes":60,"optN":5,"examISO":"2026-12-24","examYMD":[2026,11,24],"examDateLabel":"2026. 12. 24. 필기","examBlurb":"2026학년도 인문·예체능계 A형 문제지의 유형 배열을 그대로 따른 동형 모의고사입니다. 어휘 5 → 빈칸 15 → (A)~(E) 6 → 독해 14 순서입니다.","pointNote":"2027학년도 요강의 ‘1~20번 2점(40점) + 21~40번 3점(60점)’을 그대로 따랐습니다.","stgShort":"70점 설계 · 60분 배분 · (A)~(E) 정복","safeScore":90,"highPoint":3,"secPerQ":90,"targets":[{"label":"2점 구간 (1~20)","from":1,"to":20,"target":30},{"label":"어법·문맥 (21~26)","from":21,"to":26,"target":12},{"label":"삽입·흐름·주제·일치 (27~32)","from":27,"to":32,"target":12},{"label":"지문 세트 (33~40)","from":33,"to":40,"target":16}],"targetNote":"70점 설계(30+12+12+16) 기준입니다.","highAdvice":"21~40번 20문항이 60점입니다. 1~20번을 27분에 끊는 것이 이 구간의 전제입니다.","timeNote":"목표는 문항당 90초입니다.","cutNote":"건국대도 커트라인을 공개하지 않습니다. 아래 진단의 컷(80후반~90초반)은 학원·커뮤니티 기반 비공식 추정입니다. 지문이 짧고 어휘가 어려워 원점수가 높게 형성되는 대학이라, 모의고사 점수와 실제 점수의 간극이 클 수 있습니다(±5점).","gpa":"3.47","gpaNote":"2단계 서류평가가 30%(300점) 반영됩니다. 대학별 환산 기준이 달라, 3.47이 어느 위치인지는 요강의 환산표로 확인해야 합니다.","partAdvice":{"어휘":"건국대 어휘는 오답 선지가 더 어렵습니다. 45개 카드의 동의어를 함께 외워 소거 속도를 올리세요.","빈칸":"빈칸 15문항이 30점입니다. because·rather than·whereas 신호 양쪽만 읽는 연습이 곧 점수입니다.","어법·문맥":"(A)~(E)는 다섯 곳을 판정해야 해서 시간이 두 배입니다. 수일치→병렬→관계사→어형→시제 순서로 훑고, 문맥은 +/-만 표시하세요.","독해":"27~40번은 지시어·연결어로 절반이 풀립니다. 지문 4개 중 3개를 완전히 읽는 것을 목표로 하세요."},"grammarTipTitle":"(A)~(E)를 80초에 끝내는 법","grammarTip":"지문을 읽지 말고 **밑줄 친 다섯 곳만** 먼저 봅니다. 수일치 → 병렬 → 관계사·전치사 → 어형·분사 → 시제 순서로 훑고, 두 개가 걸리면 더 명백한 쪽을 고릅니다.","bands":[{"min":90,"name":"안정권","icon":"🟢","tone":"ok","rangeLabel":"90점 이상","verdict":"건국대 합격선 위","summary":"추정 컷(80후반~90초반)의 상단에 해당합니다. 1단계 7배수를 여유 있게 통과할 점수이고 2단계 서류 30%까지 감안하면 안정권으로 볼 수 있습니다.","dept":"경영학과(학사 5명)·경제(2)·국제무역(2)·행정(2)처럼 자리가 많은 학과까지 노려볼 만합니다. 반면 영어영문·미디어커뮤니케이션은 학사 1명이라 경쟁이 몰립니다.","parallel":"숭실(70초중후반)을 안정, 홍익·동국을 적정, 건국을 적정~상향으로 두는 조합이 자연스럽습니다. 건국 원서가 12.1~12.3으로 가장 먼저이므로 상향 카드를 먼저 접수하고 1월 시험으로 안정 라인을 받는 순서가 좋습니다.","fix":"3점 구간(21~40)에서 1문항만 더 맞히면 동점자 처리(3점 문항 다득점)에서도 유리합니다. (A)~(E) 10문항의 판정 속도를 유지하세요."},{"min":84,"name":"적정·경합권","icon":"🟡","tone":"mid","rangeLabel":"84~89점","verdict":"합격선 근처","summary":"추정 컷(80후반~90초반)의 아래쪽에 걸칩니다. 1단계는 가능하지만 2단계 서류 30%와 경쟁자 분포에 따라 갈리는 구간입니다.","dept":"문화콘텐츠·국어국문·철학·지리·사학처럼 학사 1명씩 뽑는 인문 학과가 현실적입니다. 경영(5명)은 자리가 많지만 지원자도 몰리므로 상향으로 보세요.","parallel":"숭실을 적정, 국민·동국을 적정~상향, 가천·한성을 안정으로 조합하세요. 건국을 상향 1장으로 두고 숭실을 주력으로 삼는 구성이 안정적입니다.","fix":"3점 구간에서 2문항(6점)이면 90점대입니다. 어법·문맥 (A)~(E) 6문항과 지문 세트 33~40번을 집중적으로 다시 푸세요."},{"min":78,"name":"상향 · 보완 필요","icon":"🟠","tone":"up","rangeLabel":"78~83점","verdict":"지금 지원하면 상향","summary":"추정 컷 아래입니다. 건국대는 어려운 카드이고, 2점 구간(1~20)에서 실수를 줄이면 단기간에 6~8점이 오르는 구간입니다.","dept":"인문 비인기 학과(사학·철학·지리)나 의상디자인(인문) 1명 자리로 좁혀야 승산이 있습니다. 경영·경제는 다음 회차 목표로 두세요.","parallel":"숭실을 적정, 홍익을 상향, 충남대·경기대·가천을 안정으로 두는 구성이 현실적입니다. 건국은 도전 1장으로 제한하세요.","fix":"빈칸 15문항(30점)에서 +6, 어법·문맥 6문항에서 +6이 목표입니다. 단문 빈칸은 신호어 양쪽만 읽는 연습으로 80초 안에 끊으세요."},{"min":0,"name":"기초 보완 우선","icon":"🔴","tone":"low","rangeLabel":"78점 미만","verdict":"점수보다 바닥 다지기","summary":"건국대는 이번 회차에서 도전 카드입니다. 5지선다·고난도 어휘라 하루아침에 오르지 않지만, 1~5번 어휘와 6~20번 빈칸은 패턴이 반복됩니다.","dept":"건국대 인문 학과는 어렵다고 보고, 숭실·국민·동국 등 70점대 컷 대학을 주력으로 재설정하는 편이 낫습니다.","parallel":"충남대·경기대·가천·한성을 안정 라인으로 두고, 인서울은 숭실 1~2장으로 좁히세요. 토익 540으로는 공인영어 전형이 어려우므로 자체 편입영어 대학 안에서 조합해야 합니다.","fix":"어휘 45개 + 빈칸 6~20번 유형 20문항을 2주에 집중. 2점 구간 40점 중 24점을 먼저 확보하는 것이 목표입니다."}]};
+window.__DATA__ = {"blocks":[{"label":"[1-5]","instr":"밑줄 친 어휘와 의미가 가장 가까운 것을 고르시오.","points":"각 2점","kind":"synonym5","kr_instr":true,"items":[{"no":1,"points":2,"stem":"밑줄 친 어휘와 의미가 가장 가까운 것을 고르시오.","text":"Her editor found the manuscript's prose so [turgid] that she asked for a complete rewrite rather than a line edit.","options":["pompous and inflated","terse and clipped","vivid and concrete","cautious and hedged","playful and ironic"],"answer":1,"key":"turgid = 부풀어 오른, (문체가) 과장되고 장황한. ‘한 줄 교정’이 아니라 ‘전면 재작성’을 요구했다는 문맥이 방향을 잡아 줍니다.","why":["② terse and clipped(간결한): 재작성을 요구할 이유가 되지 않습니다.","③ vivid and concrete(생생하고 구체적인): 칭찬이 되어 문맥과 반대입니다.","④ cautious and hedged(조심스럽고 얼버무리는): 과장된 문체와 다릅니다.","⑤ playful and ironic(익살스러운): 어조 문제이지 문체의 팽창이 아닙니다."],"trap":"turgid는 원래 ‘부어 오른’이라는 뜻에서 문체의 과장·팽창으로 확장되었습니다. 건국대 어휘는 이렇게 ‘신체 → 추상’으로 확장된 단어를 즐겨 냅니다.","marker_mode":false},{"no":2,"points":2,"stem":"밑줄 친 어휘와 의미가 가장 가까운 것을 고르시오.","text":"The [desultory] conversation drifted from one topic to another, never settling long enough to become an argument.","options":["aimless","hostile","confidential","rehearsed","urgent"],"answer":1,"key":"주제를 옮겨 다니며 ‘정착하지 못하는’ 대화 → desultory = aimless(두서없는).","why":["② hostile(적대적인): 논쟁으로 발전하지 못했다는 진술이므로 적대감과 무관합니다.","③ confidential(비밀스러운): 대화의 성격(공개성)에 대한 평가가 아닙니다.","④ rehearsed(미리 준비한): 즉흥적으로 흘러간 대화와 반대입니다.","⑤ urgent(긴급한): 긴박함을 나타내는 단서가 없습니다."],"marker_mode":false},{"no":3,"points":2,"stem":"밑줄 친 어휘와 의미가 가장 가까운 것을 고르시오.","text":"The trustees accused the director of [profligacy], pointing to three galas, a yacht, and a renovation that no one had approved.","options":["extravagance","secrecy","caution","bias","incompetence"],"answer":1,"key":"무도회 세 번, 요트, 승인 없는 개보수 → profligacy = 낭비·방탕(extravagance).","why":["② secrecy(비밀주의): 지출 내역이 드러난 상황이므로 핵심이 아닙니다.","③ caution(신중함): 지출의 반대 성질입니다.","④ bias(편향): 인사·판단의 공정성 문제가 아닙니다.","⑤ incompetence(무능): 능력이 아니라 씀씀이의 문제로 비판받았습니다."],"trap":"profligate(방탕한) ↔ provident/frugal(절약하는). 반의어 짝으로 외우면 선지 소거가 빨라집니다.","marker_mode":false},{"no":4,"points":2,"stem":"밑줄 친 어휘와 의미가 가장 가까운 것을 고르시오.","text":"He was notably [reticent] about his years in the ministry, answering questions about that period with a nod or a change of subject.","options":["reserved","indignant","verbose","accountable","enthusiastic"],"answer":1,"key":"고개 끄덕임이나 화제 전환으로만 답했다 → reticent = 말을 아끼는(reserved).","why":["② indignant(분개한): 감정의 종류가 제시되지 않았습니다.","③ verbose(장황한): 말이 적다는 진술과 정반대입니다.","④ accountable(책임을 지는): 답변 태도의 문제이지 책임 소재가 아닙니다.","⑤ enthusiastic(열의 있는): 화제를 돌렸다는 진술과 반대입니다."],"marker_mode":false},{"no":5,"points":2,"stem":"밑줄 친 어휘와 의미가 가장 가까운 것을 고르시오.","text":"The theory, once [ascendant] in every graduate seminar, now survives mainly in footnotes and in the occasional dissertation.","options":["dominant","discredited","obscure","tentative","derivative"],"answer":1,"key":"once(한때)와 now(지금)의 대비. 한때 모든 세미나에서 ‘지배적이던’ 이론이 지금은 각주에만 남았다 → ascendant = dominant.","why":["② discredited(신뢰를 잃은): 지금의 상태를 가리키는 말이며, once 뒤에는 과거의 지위가 와야 합니다.","③ obscure(잘 알려지지 않은): 같은 이유로 과거와 현재가 뒤바뀝니다.","④ tentative(잠정적인): 지위의 높낮이를 말하는 단어가 아닙니다.","⑤ derivative(독창성 없는): 이론의 파생 여부는 문맥에 없습니다."],"trap":"once ~ now ~ 구문에서는 빈칸/밑줄의 시점을 먼저 확정하세요. 건국대는 시점을 뒤집은 선지를 반드시 하나 넣습니다.","marker_mode":false}],"kind_label":"어휘 — 동의어","part":"어휘"},{"label":"[6-15]","instr":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","points":"각 2점","kind":"blank5","kr_instr":true,"items":[{"no":6,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"The two accounts are __________: one holds that the fire began in the kitchen, the other that it began in the stable two hours earlier.","options":["identical","incompatible","fragmentary","plausible","documented"],"answer":2,"key":"두 진술이 서로 다른 발화 지점과 시각을 주장하므로 양립할 수 없습니다 → incompatible.","why":["① identical(동일한): 내용이 다르므로 반대입니다.","③ fragmentary(단편적인): 완결성 문제가 아니라 양립 가능성 문제입니다.","④ plausible(그럴듯한): 두 진술 모두 그럴듯할 수 있으나, 콜론 뒤 설명은 ‘서로 다름’을 보여 줍니다.","⑤ documented(문서로 입증된): 근거 유무에 대한 진술이 없습니다."],"marker_mode":false},{"no":7,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"A habit that is thoroughly __________ is hard to abandon precisely because it has become invisible to the person who has it.","options":["novel","innocuous","ingrained","seasonal","voluntary"],"answer":3,"key":"‘그 습관을 가진 사람에게 보이지 않게 되었다’가 이유 → 뿌리 깊이 박힌(ingrained).","why":["① novel(새로운): 새로운 습관은 오히려 눈에 띕니다.","② innocuous(해롭지 않은): 무해함은 ‘보이지 않음’의 이유가 아닙니다.","④ seasonal(계절적인): 반복 주기에 대한 단서가 없습니다.","⑤ voluntary(자발적인): 자발성은 버리기 어려움의 이유가 되지 않습니다."],"marker_mode":false},{"no":8,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"The proposal was __________ by the very committee that had commissioned it, which left its authors without a sponsor and without a deadline.","options":["endorsed","shelved","expedited","duplicated","clarified"],"answer":2,"key":"후원자도 마감도 없게 되었다 → 제안이 보류·매장되었다(shelved).","why":["① endorsed(승인된): 승인되었다면 후원자가 없을 이유가 없습니다.","③ expedited(신속히 처리된): 마감이 사라진 결과와 반대입니다.","④ duplicated(중복 작성된): 후원자 상실과 무관합니다.","⑤ clarified(명확해진): 명확화는 후원자 상실을 설명하지 못합니다."],"marker_mode":false},{"no":9,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"Far from being a __________ reform, the new rule left the underlying incentive untouched and merely renamed the office that administers it.","options":["cosmetic","sweeping","modest","technical","belated"],"answer":2,"key":"Far from A, B에서 B는 ‘근본 유인은 그대로 두고 이름만 바꿨다’ → A는 sweeping(전면적인).","why":["① cosmetic(겉치레의): 이름만 바꾼 개혁이 바로 겉치레여서 Far from이 성립하지 않습니다.","③ modest(소박한): 소박한 개혁이라는 평가와 실제 내용이 일치해 대조가 사라집니다.","④ technical(기술적인): 개혁의 범위를 말하는 자리가 아닙니다.","⑤ belated(뒤늦은): 시점 평가로, 뒤 절의 ‘유인 불변’과 대조를 이루지 못합니다."],"trap":"Far from being ~은 ‘~은커녕, ~와는 거리가 멀게’입니다. 빈칸에는 뒤 절과 반대되는, 가장 강한 긍정 어휘가 들어갑니다.","marker_mode":false},{"no":10,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"The novelist's later work is often read as a __________ of the optimism that animates her early books, a public taking-back of everything she once promised.","options":["recantation","repetition","defence","summary","translation"],"answer":1,"key":"동격구 ‘a public taking-back of everything she once promised’가 결정적 → recantation(철회).","why":["② repetition(반복): 낙관주의의 반복이 아니라 취소입니다.","③ defence(옹호): ‘되돌려 받음(taking-back)’과 반대입니다.","④ summary(요약): 요약은 내용의 압축이지 입장의 철회가 아닙니다.","⑤ translation(번역): 매체 전환에 대한 언급이 없습니다."],"marker_mode":false},{"no":11,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"The evidence for the claim is __________ at best: two letters, one of them unsigned, and a receipt that could refer to any of three shipments.","options":["conclusive","sparse","damning","fabricated","redundant"],"answer":2,"key":"편지 두 통(하나는 서명 없음)과 모호한 영수증 하나 → 극히 적고 흩어진 증거(sparse).","why":["① conclusive(결정적인): 증거의 빈약함과 반대입니다.","③ damning(유죄를 확정하는): 증거의 양·질 평가이지 방향 평가가 아닙니다.","④ fabricated(조작된): 조작 여부는 언급되지 않았습니다.","⑤ redundant(중복된): 증거가 겹친다는 뜻이 아니라 부족하다는 뜻입니다."],"marker_mode":false},{"no":12,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"What had seemed an __________ detail buried in an appendix turned out to determine the outcome of the entire dispute.","options":["incidental","essential","ambiguous","enforceable","deliberate"],"answer":1,"key":"부록에 묻힌 ‘사소해 보이던’ 세부 사항이 분쟁을 좌우했다 → incidental(부수적인).","why":["② essential(본질적인): 결정적이었다는 결과와 어긋나 대비가 사라집니다.","③ ambiguous(모호한): 모호함이 아니라 중요도에 대한 판단이 문제입니다.","④ enforceable(집행 가능한): 법적 효력과 무관합니다.","⑤ deliberate(의도적인): 의도성은 ‘사소해 보임’과 연결되지 않습니다."],"trap":"turned out to ~는 ‘앞의 예상과 반대’를 표시합니다. 빈칸은 예상 쪽(사소함)을 담아야 합니다.","marker_mode":false},{"no":13,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"The mayor's response was __________ rather than decisive: she appointed a committee, asked it to report within a year, and said nothing further.","options":["dilatory","punitive","candid","generous","technical"],"answer":1,"key":"위원회 구성·1년 뒤 보고·이후 침묵 → 결정을 미루는(dilatory).","why":["② punitive(징벌적인): 처벌 조치가 없습니다.","③ candid(솔직한): 솔직함에 대한 단서가 없습니다.","④ generous(관대한): 관대함이 아니라 지연이 문제입니다.","⑤ technical(기술적인): ‘rather than decisive’와 대조되는 성질이 아닙니다."],"marker_mode":false},{"no":14,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"A theory that explains every case explains nothing; its very __________ is the surest sign that it has given up on being tested.","options":["precision","scope","clarity","brevity","rigour"],"answer":2,"key":"모든 사례를 설명한다 = 적용 범위가 지나치게 넓다 → scope(범위).","why":["① precision(정밀성): 정밀성이 넓으면 반증 불가가 되는 것이 아닙니다.","③ clarity(명료성): 명료함은 반증 가능성과 무관합니다.","④ brevity(간결성): 길이의 문제가 아닙니다.","⑤ rigour(엄밀성): 엄밀성은 오히려 검증과 같은 방향입니다."],"marker_mode":false},{"no":15,"points":2,"stem":"빈칸에 들어갈 가장 적절한 단어를 고르시오.","text":"The archive is not merely incomplete; it is __________, having been assembled by the victors and donated by their heirs.","options":["partial","exhaustive","random","illegible","authentic"],"answer":1,"key":"not merely incomplete(불완전할 뿐 아니라) → 승자의 손으로 만들어졌다는 진술이 이어지므로 partial(편파적인)입니다.","why":["② exhaustive(빠짐없는): incomplete의 반대입니다.","③ random(무작위의): 승자가 만들었다는 진술은 무작위와 반대입니다.","④ illegible(읽을 수 없는): 판독성 문제가 아닙니다.","⑤ authentic(진본의): 진위 문제가 아닙니다."],"trap":"partial은 ‘부분적인’과 ‘편파적인’ 두 뜻이 있습니다. not merely incomplete 뒤에서는 두 번째 뜻으로 읽어야 합니다.","marker_mode":false}],"kind_label":"빈칸 추론","part":"빈칸"},{"label":"[16-20]","instr":"빈칸에 들어갈 말로 가장 적절한 것을 고르시오.","points":"각 2점","kind":"blank5","kr_instr":true,"items":[{"no":16,"points":2,"stem":"빈칸에 들어갈 말로 가장 적절한 것을 고르시오.","text":"Scientific papers carry a list of authors, yet the stories we tell about discovery almost always settle on one name. This is not because collaboration is rare — it is now the rule rather than the exception — but because a story needs a protagonist. When a prize committee limits its award to three recipients, it does not merely honour individuals; it also __________.","options":["shapes how the public imagines that knowledge is produced","discourages researchers from collaborating in the first place","proves that scientific work is fundamentally competitive","prevents fraudulent results from being published","guarantees that credit is distributed fairly"],"answer":1,"key":"앞에서 ‘이야기에는 주인공이 필요하다’고 했고, 수상 인원을 3인으로 제한하는 관행이 그 서사 구조를 제도적으로 강화한다는 흐름입니다.","why":["② 연구자들이 협업을 꺼리게 된다는 인과는 제시되지 않았습니다.","③ 경쟁성의 증명이 아니라 ‘서사’의 문제입니다.","④ 부정행위 방지와 무관합니다.","⑤ 공정한 공로 배분을 보장한다는 진술은 오히려 반대입니다."],"trap":"마지막 문장은 ‘not merely A; it also B’ 구조입니다. B에는 앞 문단의 논지(주인공 서사)가 제도적으로 재생산된다는 내용이 와야 합니다.","marker_mode":false},{"no":17,"points":2,"stem":"빈칸에 들어갈 말로 가장 적절한 것을 고르시오.","text":"Information was once scarce and attention abundant; the ratio has now reversed. A modern reader can obtain more text in a day than a scholar of 1600 could obtain in a lifetime, and the binding constraint is no longer access but the willingness to attend. Media that understand this do not really compete over content; they compete for the moment when a reader decides to keep reading. That decision has become the scarce good, and everything from headlines to notifications is designed to __________.","options":["win it before it is given to something else","reduce the total amount of information available","raise the literary quality of what is published","protect readers from commercial manipulation","distribute attention more evenly across subjects"],"answer":1,"key":"‘독자가 계속 읽기로 결정하는 순간’을 두고 경쟁한다고 했으므로, 그 결정을 ‘다른 곳에 넘어가기 전에 확보’하는 것이 설계 목표입니다.","why":["② 정보의 총량을 줄이는 것이 아니라 주의를 붙잡는 경쟁입니다.","③ 문학적 품질은 논점이 아닙니다.","④ 조작으로부터의 보호는 미디어가 스스로 표방하는 목표가 아닙니다.","⑤ 주의의 균등 배분은 지문의 논리와 반대입니다."],"marker_mode":false},{"no":18,"points":2,"stem":"빈칸에 들어갈 말로 가장 적절한 것을 고르시오.","text":"Museum labels are usually written as if their task were to identify an object: title, date, maker, medium. But a label does something more consequential. By telling a visitor where to stand and what to notice, it converts a room full of things into a sequence of comparisons, and in doing so it __________. Two objects placed side by side will be read as a pair even when the curator intended no comparison at all.","options":["produces the very relations it appears merely to describe","preserves the original context of each object","removes the need for a curator's judgment","encourages visitors to ignore written information","standardizes the physical arrangement of galleries"],"answer":1,"key":"‘나란히 놓인 두 대상은 비교로 읽힌다’는 마지막 문장이 근거입니다. 라벨은 관계를 기술하는 것이 아니라 만들어 냅니다.","why":["② 원래 맥락을 보존한다기보다 새로운 관계를 만듭니다.","③ 큐레이터의 판단을 없애지 않습니다.","④ 문자 정보를 무시하게 만든다는 진술은 없습니다.","⑤ 물리적 배치를 표준화한다는 내용이 아닙니다."],"trap":"관계대명사 that it produces…의 목적어 자리에는 앞 문장의 ‘it converts … and in doing so it ~’와 호응하는 동사구가 필요합니다.","marker_mode":false},{"no":19,"points":2,"stem":"빈칸에 들어갈 말로 가장 적절한 것을 고르시오.","text":"For decades sleep was treated as the brain's off switch. The electroencephalogram told a different story: the sleeping brain is busy, cycling through stages in a pattern so regular that it can be scored minute by minute. What the sleeping brain appears to be doing is sorting the day. Experiences that were encoded quickly in the hippocampus are replayed and gradually written into cortical networks, where they can be integrated with what was already known. This is why a night of sleep after learning __________.","options":["does more for retention than an equivalent extra hour of study","erases most of what was learned during the day","matters only for emotional memories","can replace the need for further practice entirely","slows the transfer of information to the cortex"],"answer":1,"key":"수면 중 해마의 경험이 피질로 재기록·통합된다는 설명 → 학습 후 수면이 기억 유지에 효과적이라는 결론(①)이 자연스럽습니다.","why":["② 기억을 지운다기보다 통합합니다.","③ 정서 기억에만 해당한다는 제한은 지문에 없습니다.","④ 추가 연습의 필요를 완전히 대체한다고 단정하지 않습니다.","⑤ 피질로의 전달을 ‘느리게’ 하는 것이 아니라 촉진합니다."],"marker_mode":false},{"no":20,"points":2,"stem":"빈칸에 들어갈 말로 가장 적절한 것을 고르시오.","text":"When the court held that a website was not a 'place' of business, it did not so much answer the question before it as __________. The opinion was three paragraphs long, avoided the word jurisdiction entirely, and disposed of the case on a procedural ground that neither party had raised. Lawyers who had expected guidance on the digital reach of the statute found themselves reading a decision about filing deadlines.","options":["replace it with a narrower one that no one had asked","settle it definitively for all future cases","refuse to hear the appeal at all","expand the statute beyond its original meaning","confirm the reasoning of the lower court"],"answer":1,"key":"‘질문에 답했다기보다(not so much ~ as)’ 뒤에는 다른 일을 했다는 내용이 와야 합니다. 이어지는 설명(절차적 사유로 처리, 쟁점 회피)이 ①과 맞습니다.","why":["② ‘definitively’는 회피적 판결과 반대입니다.","③ 항소를 기각했다는 진술이 없습니다.","④ 법령을 확장했다기보다 적용을 피했습니다.","⑤ 하급심 논리를 확인했다는 내용이 없습니다."],"marker_mode":false}],"kind_label":"빈칸 추론","part":"빈칸"},{"label":"[21-24]","instr":"밑줄 친 (A)~(E) 중 어법상 옳지 않은 것을 고르시오.","points":"각 3점","kind":"grammar_ae","kr_instr":true,"items":[{"no":21,"points":3,"stem":"밑줄 친 (A)~(E) 중 어법상 옳지 않은 것을 고르시오.","text":"Dickinson published fewer than a dozen poems in her lifetime, and the appearance of her collected work in 1955 (A) was a scholarly event of the first order. The editors, working from manuscripts that (B) had been preserved in a family drawer, faced a difficult choice: whether to print the poems as Dickinson (C) had punctuated them, dashes and all, or to regularize them for a general audience. They chose the second course, and for decades readers met a poet (D) whom, it now appears, she never quite was. Later editors restored the dashes, and the restoration (E) have changed the way the poems sound.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":5,"key":"(E)의 주어는 the restoration(단수)이므로 **has changed**여야 합니다.","why":["(A) the appearance … was — 주어 the appearance에 맞는 단수동사로 옳습니다.","(B) had been preserved — 과거 시점(1955) 이전의 완료를 나타내는 과거완료로 옳습니다.","(C) as Dickinson had punctuated them — 대과거(원고 작성 시점)를 나타내는 과거완료로 옳습니다.","(D) whom … she never quite was — 보격 관계대명사로, 격이 맞습니다. a poet whom she never quite was.","(E) the restoration have changed — 주어가 단수이므로 has changed. 따라서 정답입니다."],"trap":"건국대 어법은 (E)처럼 문장 맨 끝에 수일치 오류를 두는 경우가 많습니다. 마지막 항목까지 반드시 확인하세요.","marker_mode":true,"segs":["was a scholarly event of the first order. The editors, working from manuscripts that","had been preserved in a family drawer, faced a difficult choice: whether to print the poems as Dickinson","had punctuated them, dashes and all, or to regularize them for a general audience. They chose the second course, and for decades readers met a poet","whom, it now appears, she never quite was. Later editors restored the dashes, and the restoration","have changed the way the poems sound."]},{"no":22,"points":3,"stem":"밑줄 친 (A)~(E) 중 어법상 옳지 않은 것을 고르시오.","text":"(A) Contrary to the assumption that memory works like a recording, psychologists now describe it as a reconstruction. Each act of recall (B) involves rebuilding an episode from fragments, and the rebuilding is shaped by (C) what we have learned since. This is why eyewitness testimony, (D) that courts once treated as the most reliable evidence available, (E) has proved so fragile under laboratory conditions.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":4,"key":"(D)는 콤마로 이어지는 계속적(비제한적) 관계절이므로 **which**여야 합니다. 콤마 뒤에서 that을 쓰면 어법상 틀립니다.","why":["(A) Contrary to the assumption that … — 전치사 contrary to + 명사구로 옳습니다.","(B) involves rebuilding — involve + 동명사로 옳습니다.","(C) what we have learned since — 전치사 by의 목적어가 되는 명사절로 옳습니다.","(D) , that courts once treated … , — 비제한적 용법에서는 which를 써야 하므로 오류입니다.","(E) has proved — 주어 eyewitness testimony(단수)에 맞는 단수동사로 옳습니다."],"marker_mode":true,"segs":["Contrary to the assumption that memory works like a recording, psychologists now describe it as a reconstruction. Each act of recall","involves rebuilding an episode from fragments, and the rebuilding is shaped by","what we have learned since. This is why eyewitness testimony","that courts once treated as the most reliable evidence available","has proved so fragile under laboratory conditions."]},{"no":23,"points":3,"stem":"밑줄 친 (A)~(E) 중 어법상 옳지 않은 것을 고르시오.","text":"To write an honest abstract, an author must (A) state the question, (B) summarize the method, (C) the results, and (D) indicate what follows from them. (E) Far too many abstracts simply announce that the results will be discussed, without ever presenting them.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":3,"key":"(C)는 must 뒤의 원형동사 병렬(state, summarize, indicate)에 맞춰 **summarize the results**여야 합니다. 명사구 the results만으로는 병렬이 깨집니다.","why":["(A) state the question — must + 원형으로 옳습니다.","(B) summarize the method — 원형 병렬로 옳습니다.","(C) the results — 동사가 빠진 명사구여서 병렬 구조가 깨집니다. 오류입니다.","(D) indicate what follows — 원형 + 명사절로 옳습니다.","(E) Far too many abstracts simply announce that the results will be discussed, without ever presenting them. — 문장 구조가 정상입니다."],"marker_mode":true,"segs":["state the question","summarize the method","the results, and","indicate what follows from them.","Far too many abstracts simply announce that the results will be discussed, without ever presenting them."]},{"no":24,"points":3,"stem":"밑줄 친 (A)~(E) 중 어법상 옳지 않은 것을 고르시오.","text":"The manuscript (A) was discovered in 1931 in a Cairo bookshop, (B) where it had laid unnoticed for centuries. Scholars (C) had assumed for decades that the text was a forgery, but a recent analysis of the ink (D) has shown that it predates the earliest known copy, (E) which means that the forgery hypothesis can no longer be maintained.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":2,"key":"lie(눕다)의 과거분사는 **lain**입니다. had laid는 타동사 lay(놓다)의 형태이므로 자동사 자리에 쓸 수 없습니다. → where it had lain unnoticed","why":["(A) was discovered — 수동태 과거로 옳습니다.","(B) had laid — lie/lay 혼동. 자동사 lie의 과거분사는 lain이므로 오류입니다.","(C) had assumed for decades — 과거 기준 완료로 옳습니다.","(D) has shown that it predates — 현재완료 + 현재시제(일반적 사실)로 옳습니다.","(E) which means that … — 앞 절 전체를 받는 계속적 which로 옳습니다."],"trap":"lie(눕다)-lay-lain / lay(놓다)-laid-laid. 건국대는 이 구분을 문법 문항에 자주 넣습니다.","marker_mode":true,"segs":["was discovered in 1931 in a Cairo bookshop","where it had laid unnoticed for centuries. Scholars","had assumed for decades that the text was a forgery, but a recent analysis of the ink","has shown that it predates the earliest known copy","which means that the forgery hypothesis can no longer be maintained."]}],"kind_label":"어법 — (A)~(E)","part":"어법·문맥"},{"label":"[25-26]","instr":"밑줄 친 (A)~(E) 중 문맥상 자연스럽지 않은 것을 고르시오.","points":"각 3점","kind":"context_ae","kr_instr":true,"items":[{"no":25,"points":3,"stem":"밑줄 친 (A)~(E) 중 문맥상 자연스럽지 않은 것을 고르시오.","text":"Urban heat is not distributed evenly. A street without trees (A) absorbs sunlight through asphalt and releases it after dark, so a treeless block can be several degrees warmer than a park a hundred metres away. Because the difference is (B) negligible, city planners have begun to treat shade as infrastructure rather than as decoration. Yet planting programmes are often (C) concentrated in districts that already have parks, since those are the neighbourhoods that complain. The result is that public money (D) widens the gap it was meant to close, and the residents who most need shade (E) receive the least of it.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":2,"key":"(B) negligible(무시할 만한)는 뒤 문장의 인과와 충돌합니다. 차이가 ‘무시할 만하다’면 shade를 인프라로 다룰 이유가 없습니다. → significant/appreciable","why":["(A) absorbs sunlight — 아스팔트의 열 흡수 설명으로 자연스럽습니다.","(C) concentrated in districts that already have parks — 이미 공원이 있는 지역에 집중된다는 진술로 자연스럽습니다.","(D) widens the gap — 격차를 벌린다는 뜻으로 문맥에 맞습니다.","(E) receive the least of it — 가장 필요한 주민이 가장 적게 받는다는 뜻으로 자연스럽습니다."],"trap":"문맥 부적절 문항은 ‘문법은 맞지만 방향이 반대인 단어’를 정답으로 둡니다. Because 이하의 인과를 먼저 확인하세요.","marker_mode":true,"segs":["absorbs sunlight through asphalt and releases it after dark, so a treeless block can be several degrees warmer than a park a hundred metres away. …","negligible, city planners have begun to treat shade as infrastructure rather than as decoration. Yet planting programmes are often","concentrated in districts that already have parks, since those are the neighbourhoods that complain. The result is that public money","widens the gap it was meant to close, and the residents who most need shade","receive the least of it."]},{"no":26,"points":3,"stem":"밑줄 친 (A)~(E) 중 문맥상 자연스럽지 않은 것을 고르시오.","text":"The biographer's greatest problem is not ignorance but (A) affection. Having spent years in the company of a subject's letters, a writer is apt to extend to the person the sympathy that the correspondence has earned. This is why the best biographies are often written by (B) outsiders — historians who came to the archive for another reason and stayed for a season rather than a decade. Their distance is (C) an asset, since it lets them notice what intimacy teaches a writer to overlook. It would be a mistake, however, to conclude that warmth is (D) fatal to accuracy; some of the most exact portraits we have were painted by people who (E) despised their subjects.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":5,"key":"(E) despised(경멸했다)는 앞선 ‘warmth(애정)’와 정면으로 충돌합니다. 애정이 정확성을 해치지 않는다는 논지를 뒷받침하려면 ‘대상과 거리가 있는 사람’ 정도의 표현이 와야 합니다. → were indifferent to","why":["(A) affection — 무지가 아니라 애정이 문제라는 진술로 자연스럽습니다.","(B) outsiders — 외부인이 더 나은 전기를 쓴다는 문맥에 맞습니다.","(C) an asset — 거리가 자산이라는 진술로 자연스럽습니다.","(D) fatal to accuracy — ‘warmth가 정확성에 치명적이다’라는 통념을 부정하는 흐름으로 자연스럽습니다.","(E) despised — 애정(warmth)의 문제를 다루는 문단에서 ‘경멸’은 방향이 어긋납니다. 정답입니다."],"marker_mode":true,"segs":["affection. Having spent years in the company of a subject's letters, a writer is apt to extend to the person the sympathy that the correspondence has …","outsiders — historians who came to the archive for another reason and stayed for a season rather than a decade. Their distance is","an asset, since it lets them notice what intimacy teaches a writer to overlook. It would be a mistake, however, to conclude that warmth is","fatal to accuracy; some of the most exact portraits we have were painted by people who","despised their subjects."]}],"kind_label":"문맥 — (A)~(E)","part":"어법·문맥"},{"label":"[27]","instr":"다음 글의 흐름과 어울리지 않는 문장은?","points":"3점","kind":"single","kr_instr":true,"items":[{"no":27,"points":3,"stem":"다음 글의 흐름과 어울리지 않는 문장은?","text":"Peer review is usually described as a filter, but it functions more like a delay. A manuscript submitted in January may reach print in October, by which time the field it describes has moved. (A) Authors who anticipate the wait routinely divide their work into smaller units, since each unit can be published sooner. (B) The result is a literature that is technically larger and substantively thinner than it would otherwise be. (C) Printing costs, which once dominated journal budgets, have fallen sharply with the move to online distribution. (D) Reviewers, meanwhile, are unpaid and overworked, and the reports they produce grow shorter as submissions multiply. (E) The system survives not because it works well but because no one has found a way to be slow and credible at the same time.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":3,"key":"(C)는 인쇄 비용과 온라인 유통이라는 ‘비용’ 이야기로, 심사 지연과 그 부작용이라는 글의 흐름에서 벗어납니다.","why":["(A) 심사 지연에 대응해 논문을 쪼갠다는 내용으로 지연 논의와 이어집니다.","(B) 그 결과 문헌이 양적으로 커지고 내용은 얇아진다는 평가로 (A)를 받습니다.","(D) 심사자들이 무보수·과로이며 보고서가 짧아진다는 내용으로 제도 운영 논의에 맞습니다.","(E) 느리지만 신뢰할 수 있는 대안이 없다는 결론으로 글을 닫습니다."],"marker_mode":true,"segs":["Authors who anticipate the wait routinely divide their work into smaller units, since each unit can be published sooner.","The result is a literature that is technically larger and substantively thinner than it would otherwise be.","Printing costs, which once dominated journal budgets, have fallen sharply with the move to online distribution.","Reviewers, meanwhile, are unpaid and overworked, and the reports they produce grow shorter as submissions multiply.","The system survives not because it works well but because no one has found a way to be slow and credible at the same time."]}],"kind_label":"독해 단일","part":"독해"},{"label":"[28]","instr":"다음 문장이 들어갈 위치로 가장 적절한 것은?","points":"3점","kind":"single","kr_instr":true,"items":[{"no":28,"points":3,"stem":"다음 문장이 들어갈 위치로 가장 적절한 것은?  「The effect was less a matter of taste than of arithmetic: a shop that sold twice as much could afford to sell each item for less.」","text":"The department store was not invented by a retailer but by a draper who could not compete. (A) In the 1850s, Aristide Boucicaut's Bon Marché began marking every item with a fixed price and inviting customers to wander without being asked what they wanted. (B) Fixed prices and free entry meant that a shop could turn its stock over quickly, and quick turnover meant that slow-selling goods did not have to be priced to cover their long stay on the shelf. (C) Rivals who kept the old practice — one price for the first customer, another for the next — discovered that they could not match the display, the volume or the price. (D) Within a generation, the small shop with a proprietor behind the counter had been replaced in every large city by the department store. (E)","options":["(A)","(B)","(C)","(D)","(E)"],"answer":3,"key":"제시 문장은 ‘그 효과는 취향이 아니라 산수의 문제’라며 회전율과 가격의 관계를 요약합니다. 바로 앞 (B)에서 ‘빠른 회전율 → 낮은 가격’을 설명했으므로, 그 요약이 (B) 뒤인 (C) 위치에 와야 합니다.","why":["(A) 백화점 등장 이전의 상황을 제시하는 자리로, 요약 문장이 오기엔 이릅니다.","(B) 고정가·자유 입점이라는 제도의 도입 설명이 이어지는 자리입니다.","(D) 세대 안에 백화점이 소매를 대체했다는 결론부입니다.","(E) 글의 마지막으로, 요약 문장 뒤에 결론이 오는 구조가 아닙니다."],"trap":"삽입 위치는 ‘지시어(the effect) + 콜론 뒤 설명’이 앞 문장과 연결되는지를 기준으로 잡습니다.","marker_mode":true,"segs":["In the 1850s, Aristide Boucicaut's Bon Marché began marking every item with a fixed price and inviting customers to wander without being asked what …","Fixed prices and free entry meant that a shop could turn its stock over quickly, and quick turnover meant that slow-selling goods did not have to be …","Rivals who kept the old practice — one price for the first customer, another for the next — discovered that they could not match the display, the …","Within a generation, the small shop with a proprietor behind the counter had been replaced in every large city by the department store.","지문의 끝"]}],"kind_label":"독해 단일","part":"독해"},{"label":"[29]","instr":"(A), (B), (C)에 들어갈 단어로 바르게 짝지어진 것은?","points":"3점","kind":"single","kr_instr":true,"items":[{"no":29,"points":3,"stem":"(A), (B), (C)에 들어갈 단어로 바르게 짝지어진 것은?","text":"The word 'curiosity' names two very different dispositions. One is the desire for information that will be useful: who owns the land, how the machine works, when the tide turns. The other is a desire for information that has no use at all, and it is the second that produces science. Institutions have always been more comfortable with the first, because it can be (A) [justified / squandered] in a budget line. The second looks, to an accountant, like waste. Yet the history of discovery is largely a record of (B) [targeted / undirected] inquiry that turned out, decades later, to matter. Defending curiosity therefore requires an argument that no (C) [auditor / novelist] will find persuasive: that the value of a question may be invisible until the answer arrives.","options":["(A) justified — (B) targeted — (C) auditor","(A) justified — (B) undirected — (C) auditor","(A) justified — (B) undirected — (C) novelist","(A) squandered — (B) targeted — (C) novelist","(A) squandered — (B) undirected — (C) auditor"],"answer":2,"key":"(A)는 예산 항목에서 ‘정당화될 수 있다’는 뜻이므로 justified. (B)는 목적 없는 탐구가 나중에 중요해졌다는 흐름이므로 undirected. (C)는 예산을 따지는 사람, 즉 auditor.","why":["① (B) targeted(목표가 정해진)는 ‘쓸모없어 보이는 탐구’라는 문맥과 반대입니다.","③ (C) novelist는 예산 항목·회계의 문맥과 연결되지 않습니다.","④ (A) squandered는 예산 항목에서 ‘낭비되었다’는 뜻이 되어, 기관이 편안해하는 이유 설명이 되지 못합니다.","⑤ (A)가 squandered이므로 틀립니다."],"marker_mode":false}],"kind_label":"독해 단일","part":"독해"},{"label":"[30]","instr":"다음 글의 주제로 가장 적절한 것은?","points":"3점","kind":"single","kr_instr":true,"items":[{"no":30,"points":3,"stem":"다음 글의 주제로 가장 적절한 것은?","text":"Every measuring instrument carries a theory of what it measures. A thermometer that assumes mercury expands uniformly will misreport temperatures at the extremes, and the error is invisible unless someone asks what the instrument was calibrated against. The same is true of social measurement. Unemployment statistics count people who are actively looking for work; a person who has stopped looking is, in the language of the bureau, not unemployed but outside the labour force. The number is not false. It answers a question, and the question contains a judgement about what work is and who is expected to want it. Debates about whether the rate is 'really' 4 per cent or 9 per cent are therefore rarely about arithmetic; they are about which judgement should be built into the instrument.","options":["the judgements embedded in the design of measurement","the unreliability of thermometers at extreme temperatures","the arithmetic of unemployment statistics","why people stop looking for work","the difference between statistics and opinion polls"],"answer":1,"key":"첫 문장 “Every measuring instrument carries a theory of what it measures.”와 마지막 문장 “they are about which judgement should be built into the instrument.”가 주제를 그대로 제시합니다.","why":["② 온도계는 도입 예시입니다.","③ 지문은 산수 문제가 아니라고 명시합니다.","④ 구직 포기는 예시적 사실입니다.","⑤ 여론조사는 언급되지 않습니다."],"marker_mode":false}],"kind_label":"독해 단일","part":"독해"},{"label":"[31]","instr":"다음 글의 내용과 일치하지 않는 것은?","points":"3점","kind":"single","kr_instr":true,"items":[{"no":31,"points":3,"stem":"다음 글의 내용과 일치하지 않는 것은?","text":"On 26 April 1956, a converted tanker named the Ideal X sailed from Newark, New Jersey, carrying fifty-eight metal boxes on its deck. The boxes had been loaded by the ship's own crew, using a crane the operator owned. That detail was the invention. Before containerization, a cargo ship spent more time in port than at sea: gangs of dockworkers carried crates and sacks up gangways one at a time, and the cost of loading and unloading could exceed the value of the voyage. Loading a ship by this method cost roughly $5.86 per ton in 1956. By 1970, with containers, the figure was about 16 cents. Ports that had grown rich on the old system — New York, Liverpool, San Francisco — lost work, while places with room to build a flat quay and a rail link, such as Oakland and Rotterdam, gained it. It took another decade before the world agreed on a standard box, and the delay was costly: fleets built to one national specification could not be handled by cranes designed for another.","options":["컨테이너 등장 이전에는 화물선이 항구에 머무는 시간이 바다에 있는 시간보다 길었다.","1956년 재래 방식의 선박 적재 비용은 톤당 약 5.86달러였다.","컨테이너 도입을 가장 먼저 주도한 것은 철도 회사들이었다.","컨테이너 덕분에 1970년 무렵 적재 비용은 톤당 16센트 정도로 떨어졌다.","규격 통일이 늦어져 국가별 규격에 맞춘 선단이 다른 규격의 크레인에 처리되지 못하는 손실이 생겼다."],"answer":3,"key":"지문은 컨테이너 화물을 ‘배의 승무원이, 선사가 보유한 크레인으로’ 실었다는 점을 발명의 핵심으로 듭니다. 철도 회사가 주도했다는 진술은 없습니다.","why":["① ‘a cargo ship spent more time in port than at sea’로 명시됩니다.","② ‘roughly $5.86 per ton in 1956’으로 명시됩니다.","④ ‘By 1970 … about 16 cents’로 명시됩니다.","⑤ 마지막 문장의 국가별 규격·크레인 불일치 설명과 일치합니다."],"trap":"한글 선지 문항은 숫자(5.86 / 16센트)와 주체(승무원·크레인)를 바꿔 놓는 방식으로 오답을 만듭니다.","marker_mode":false}],"kind_label":"독해 단일","part":"독해"},{"label":"[32]","instr":"다음 글의 내용과 일치하는 것은?","points":"3점","kind":"single","kr_instr":true,"items":[{"no":32,"points":3,"stem":"다음 글의 내용과 일치하는 것은?","text":"The oldest working light bulb in the world hangs in a fire station in Livermore, California, and has been burning, with brief interruptions, since 1901. It is often cited as proof that manufacturers could build products that last and choose not to. The bulb makes a poor argument. It runs at about four watts, on a filament so thick that it glows orange rather than white, and it produces roughly as much light as a candle. A bulb of that design is efficient at lasting and inefficient at lighting a room. The reason household bulbs fail sooner is not a conspiracy but a temperature: to emit white light, a filament must run hot, and hot filaments evaporate. Every advance in brightness has been paid for in lifespan. The Livermore bulb is not evidence of what was taken from us; it is evidence of what we asked for.","options":["리버모어의 전구는 오랜 수명을 얻은 대신 밝기를 포기한 설계다.","리버모어의 전구는 가정용 전구와 같은 밝기를 내면서 오래간다.","가정용 전구가 빨리 끊어지는 것은 제조사들의 담합 때문이다.","필라멘트가 뜨거울수록 전구의 수명은 길어진다.","밝기를 높이는 기술 발전은 수명도 함께 늘려 왔다."],"answer":1,"key":"“It runs at about four watts … produces roughly as much light as a candle. A bulb of that design is efficient at lasting and inefficient at lighting a room.”","why":["② 촛불 정도의 밝기라고 했으므로 ‘같은 밝기’는 틀립니다.","③ 지문은 “not a conspiracy but a temperature”라고 명시합니다.","④ ‘hot filaments evaporate’, 즉 뜨거울수록 수명이 짧아집니다.","⑤ ‘Every advance in brightness has been paid for in lifespan’으로 반대입니다."],"marker_mode":false}],"kind_label":"독해 단일","part":"독해"},{"label":"[33-34]","instr":"다음 글을 읽고 물음에 답하시오.","points":"각 3점","kind":"passage","kr_instr":true,"passage":"Psychology textbooks once described forgetting as the erosion of a trace, (A) as though memory were a surface on which experience leaves a mark that gradually fades. That metaphor has been (B) largely replaced. Forgetting, on the current view, is not the absence of a mechanism but the operation of one: the brain discards what it predicts will not be needed, and it does so most (C) economically in people who sleep well. (D) What looks like a defect from the outside is, from the inside, a form of housekeeping. (E) The patients who remember every detail of every day, and who are miserable, is the clearest evidence that a system which retained all of it would be unusable.","items":[{"no":33,"points":3,"stem":"밑줄 친 (A)~(E) 중 어법상 옳지 않은 것을 고르시오.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":5,"key":"(E)의 주어는 The patients(복수)이므로 동사는 **are**여야 합니다. is는 주어와 수가 맞지 않습니다.","why":["(A) as though memory were — 가정법 과거(were)로 옳습니다.","(B) has been largely replaced — 현재완료 수동으로 옳습니다.","(C) most economically — do so를 수식하는 부사 최상급으로 옳습니다.","(D) What looks like a defect … is — 관계대명사 what절 주어 + 단수동사로 옳습니다.","(E) The patients … is — 복수 주어에 단수동사가 와서 오류입니다."],"marker_mode":true,"segs":["as though memory were a surface on which experience leaves a mark that gradually fades. That metaphor has been","largely replaced. Forgetting, on the current view, is not the absence of a mechanism but the operation of one: the brain discards what it predicts …","economically in people who sleep well.","What looks like a defect from the outside is, from the inside, a form of housekeeping.","The patients who remember every detail of every day, and who are miserable, is the clearest evidence that a system which retained all of it would be …"]},{"no":34,"points":3,"stem":"윗글의 주제로 가장 적절한 것은?","options":["망각은 결함이 아니라 필요한 정보를 골라내는 능동적 기능이다","수면 부족이 기억력 저하를 일으키는 주된 원인이다","기억 흔적의 소멸을 설명하는 전통적 은유가 여전히 유효하다","모든 것을 기억하는 사람이 가장 정확한 판단을 내린다","심리학 교과서의 망각 이론은 실험적 근거가 부족하다"],"answer":1,"key":"“Forgetting … is not the absence of a mechanism but the operation of one”과 ‘housekeeping’ 비유가 논지입니다.","why":["② 수면은 ‘경제적으로 처리한다’는 부사구의 예로만 등장합니다.","③ 은유는 ‘대체되었다’고 했습니다.","④ 모든 것을 기억하는 사람은 ‘불행하다’고 했습니다.","⑤ 교과서 이론의 근거 부족을 논하지 않습니다."],"marker_mode":false}],"kind_label":"독해 세트","part":"독해","wc":119},{"label":"[35-36]","instr":"다음을 읽고 물음에 답하시오.","points":"각 3점","kind":"passage","kr_instr":true,"passage":"The most interesting thing about free products is that they are not priced at zero; they are priced at zero to one side of a market and at something else to the other. A search engine charges users nothing and charges advertisers for attention. (A) A shopping mall lets customers in without a ticket and charges its tenants rent. In each case the free side is not the customer being served but the product being assembled: the audience that the paying side wishes to reach. This is why services that cost nothing are so often (B) reluctant to let users leave, and why the language of ‘users’ sits (C) awkwardly beside the language of ‘inventory’.\nThe arrangement is not new. Newspapers did it for a century and radio did it for half of one. What has changed is the (D) granularity of the measurement. A newspaper knew how many copies it had printed; it did not know which page a reader had looked at, for how long, or what she had done immediately before and after. A modern platform knows all three, and can therefore sell not a crowd but a moment. The consequence is a(n) (E) strengthening of the bargaining position of the audience: it is now possible to be served very well and, at the same time, to be the thing being sold, and to have no way of telling which of the two is happening at any particular instant.","items":[{"no":35,"points":3,"stem":"윗글의 주제로 가장 적절한 것은?","options":["무료 서비스의 본질은 한쪽 시장에서 다른 쪽 시장으로 비용을 옮기는 것이며, 측정의 정밀화가 그 구조를 심화시켰다","무료 서비스는 광고 수익에 의존하므로 언젠가 유료로 전환될 수밖에 없다","신문과 라디오는 인터넷 플랫폼보다 이용자를 더 존중했다","이용자는 자신이 상품으로 판매되는지 알 권리가 법적으로 보장되어 있다","플랫폼은 이용자에게 더 나은 서비스를 제공하기 위해 데이터를 수집한다"],"answer":1,"key":"1문단은 ‘한쪽에는 0원, 다른 쪽에는 다른 가격’이라는 구조를, 2문단은 측정의 정밀화(granularity)가 그 구조를 심화시켰음을 논합니다.","why":["② 유료 전환 전망은 언급되지 않습니다.","③ 신문·라디오와의 비교는 ‘측정의 정밀도’ 차이입니다.","④ 법적 권리 보장은 다루지 않습니다.","⑤ 데이터 수집의 명분이 아니라 판매 구조의 변화를 논합니다."],"marker_mode":false},{"no":36,"points":3,"stem":"밑줄 친 (A)~(E) 중 문맥상 자연스럽지 않은 것을 고르시오.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":5,"key":"(E) strengthening(강화시키는)은 문맥과 정반대입니다. 이용자는 ‘아주 잘 대접받으면서 동시에 팔리는 물건’이 되었고, 둘 중 어느 쪽인지 알 수 없게 되었습니다. 이는 협상력의 **약화**입니다. → weakening / erosion","why":["(A) A shopping mall lets customers in without a ticket — 무료로 들여보내고 임대료를 받는 예시로 자연스럽습니다.","(B) reluctant to let users leave — 무료 서비스가 이탈을 꺼리는 이유 설명으로 자연스럽습니다.","(C) awkwardly beside the language of ‘inventory’ — ‘이용자’와 ‘재고’라는 말이 어색하게 나란히 있다는 진술로 자연스럽습니다.","(D) granularity of the measurement — 측정의 정밀도라는 뜻으로 변화의 핵심을 가리킵니다.","(E) strengthening — 뒤에 이어지는 내용(잘 대접받으면서 동시에 팔리는 대상이 됨, 어느 순간인지 알 수 없음)은 협상력의 약화를 뜻합니다. 정답입니다."],"marker_mode":true,"segs":["A shopping mall lets customers in without a ticket and charges its tenants rent. In each case the free side is not the customer being served but the …","reluctant to let users leave, and why the language of ‘users’ sits","awkwardly beside the language of ‘inventory’. The arrangement is not new. Newspapers did it for a century and radio did it for half of one. What has …","granularity of the measurement. A newspaper knew how many copies it had printed; it did not know which page a reader had looked at, for how long, or …","strengthening of the bargaining position of the audience: it is now possible to be served very well and, at the same time, to be the thing being …"]}],"kind_label":"독해 세트","part":"독해","wc":242},{"label":"[37-38]","instr":"다음을 읽고 물음에 답하시오.","points":"각 3점","kind":"passage","kr_instr":true,"passage":"The story of a discovery is usually told backwards from the discovery, which is why it so often takes the shape of a leap. A researcher works for years without progress, then something (A) clicks — a bath overflows, an apple falls, a dream supplies the missing ring — and the answer arrives whole. The anecdote is memorable because it is short, and it survives because it flatters the person telling it.\nLaboratory studies of insight tell a less (B) dramatic story. When people solve a problem that requires a change of representation, they typically spend most of their time (C) stuck, and the eventual solution comes after a period in which they are not consciously working on it. What the break does is not supply the answer; it lets a misleading framing fade. (D) Paradoxically, the harder the solver pushes during the break, the faster that framing dissolves. The ‘leap’ is measurable as a sudden drop in the time needed to solve the next, similar problem.\nNone of this makes insight an illusion. It makes it (E) derivative: a moment whose content was prepared by everything that happened before it, including the failures that the anecdote leaves out. The practical consequence is unglamorous. If the answer arrives after the framing fades, then the useful thing to do is to stop and return, rather than to try harder in the same frame.","items":[{"no":37,"points":3,"stem":"윗글의 제목으로 가장 적절한 것은?","options":["The Leap That Wasn't: Insight as the Product of Prior Work","How to Have Better Ideas: A Practical Guide","The History of Scientific Anecdotes","Why Sleep Improves Memory","Genius and Madness: The Psychology of Creativity"],"answer":1,"key":"글은 ‘도약’이라는 통념을 실험실 연구로 해체하고, 통찰이 이전 작업의 산물임을 논합니다.","why":["② 실용 지침서가 아니라 통념에 대한 분석입니다.","③ 일화의 역사가 아니라 일화의 구조를 문제 삼습니다.","④ 수면은 언급되지 않습니다.","⑤ 창의성 일반론입니다. 통찰이 이전 작업의 산물이라는 논지와 무관합니다."],"marker_mode":false},{"no":38,"points":3,"stem":"밑줄 친 (A)~(E) 중 문맥상 자연스럽지 않은 것을 고르시오.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":4,"key":"(D)의 ‘더 밀어붙일수록 빨리 풀린다’가 글의 논지와 정반대입니다. 마지막 문장은 ‘같은 틀에서 더 애쓰기보다 멈추고 돌아오라’고 말합니다.","why":["(A) clicks — 갑자기 맞아떨어지는 순간을 뜻하는 구어적 표현으로 자연스럽습니다.","(B) dramatic — ‘덜 극적인 이야기’라는 대조로 자연스럽습니다.","(C) stuck — 오랜 시간 막혀 있다는 뜻으로 자연스럽습니다.","(E) derivative — 앞선 사건들에서 파생된 결과라는 뜻으로 자연스럽습니다."],"trap":"문맥 부적절 문항은 대개 ‘방향이 뒤집힌 형용사·부사’입니다. not being ~ 뒤에 긍정적 평가어가 오면 의심하세요.","marker_mode":true,"segs":["clicks — a bath overflows, an apple falls, a dream supplies the missing ring — and the answer arrives whole. The anecdote is memorable because it is …","dramatic story. When people solve a problem that requires a change of representation, they typically spend most of their time","stuck, and the eventual solution comes after a period in which they are not consciously working on it. What the break does is not supply the answer; …","Paradoxically, the harder the solver pushes during the break, the faster that framing dissolves. The ‘leap’ is measurable as a sudden drop in the …","derivative: a moment whose content was prepared by everything that happened before it, including the failures that the anecdote leaves out. The …"]}],"kind_label":"독해 세트","part":"독해","wc":232},{"label":"[39-40]","instr":"다음을 읽고 물음에 답하시오.","points":"각 3점","kind":"passage","kr_instr":true,"passage":"In 1974 the economist Richard Easterlin noticed something odd in the survey data. Within a country at a given moment, richer people report being happier than poorer people. (A) Across countries, richer countries report higher average satisfaction than poorer ones. But when a country grows richer over time, its reported satisfaction barely moves: the same population that has doubled its income reports roughly the same level of happiness two decades later.\nThe finding has been (B) contested for half a century, and the disputes are instructive. Some of the apparent flatness comes from measurement: people recalibrate what counts as a good life as their circumstances change, so a satisfaction scale is (C) absolute in principle and comparative in practice. Some comes from inequality: a rising average can conceal a population in which the gains have gone to people who were already content. What survives the disputes is a narrower claim than the one usually attributed to Easterlin, and a more interesting one. Income matters (D) enormously when it is scarce and (E) progressively less as it becomes plentiful — a curve, not a paradox.\nThe policy implication is uncomfortable for governments that measure success in growth. Material conditions in the richest countries have improved beyond anything their grandparents could have imagined. ____________, the proportion of people who describe themselves as very happy has hardly changed.","items":[{"no":39,"points":3,"stem":"밑줄 친 (A)~(E) 중 문맥상 자연스럽지 않은 것을 고르시오.","options":["(A)","(B)","(C)","(D)","(E)"],"answer":3,"key":"(C) absolute(절대적인)가 문맥과 어긋납니다. 바로 뒤에서 사람들이 상황이 변하면 ‘무엇이 좋은 삶인지’ 기준을 다시 잡는다(recalibrate)고 했으므로, 만족도 척도는 원리상 **상대적**입니다. → relative","why":["(A) Across countries, richer countries report higher average satisfaction — 국가 간 비교라는 진술로 자연스럽습니다.","(B) contested — 반세기 동안 논쟁거리였다는 뜻으로 자연스럽습니다.","(D) enormously — 소득이 희소할 때 매우 중요하다는 뜻으로 자연스럽습니다.","(E) progressively less — 풍족해질수록 중요성이 줄어든다는 ‘곡선’ 설명과 맞습니다."],"trap":"콜론 뒤 설명 문장이 앞 문장의 단어를 반박하고 있는지 확인하세요. recalibrate가 나오면 ‘상대적’이 정답 방향입니다.","marker_mode":true,"segs":["Across countries, richer countries report higher average satisfaction than poorer ones. But when a country grows richer over time, its reported …","contested for half a century, and the disputes are instructive. Some of the apparent flatness comes from measurement: people recalibrate what counts …","absolute in principle and comparative in practice. Some comes from inequality: a rising average can conceal a population in which the gains have gone …","enormously when it is scarce and","progressively less as it becomes plentiful — a curve, not a paradox. The policy implication is uncomfortable for governments that measure success in …"]},{"no":40,"points":3,"stem":"빈칸에 들어갈 말로 가장 적절한 것을 고르시오.","options":["Additionally","Accordingly","However","Namely","Unnoticeably"],"answer":3,"key":"앞 문장은 ‘물질적 조건이 상상 이상으로 개선되었다’, 뒤 문장은 ‘스스로 매우 행복하다고 말하는 사람의 비율은 거의 변하지 않았다’입니다. 두 문장이 반대 방향이므로 **However**가 필요합니다.","why":["① Additionally — 내용을 보태는 연결이 아니라 반전이 필요합니다.","② Accordingly — 인과·결과가 아닙니다.","④ Namely — 뒤 문장은 앞 문장의 예시·환언이 아니라 대조입니다.","⑤ Unnoticeably — 문장을 연결하는 접속부사가 아닙니다."],"marker_mode":false}],"kind_label":"독해 세트","part":"독해","wc":225}],"vocab":[["turgid","형","과장된, 부풀어 오른","'터'지고 '지드'러운 문장 — 살이 부풀어 읽기 힘들다","The prose is turgid, all ornament and no argument.","그 문장은 과장으로 부풀어 장식만 있고 논증이 없다.","pompous, inflated"],["desultory","형","두서없는, 산만한","'데'구리 '설'렁이며 '토리' 잡히지 않는 대화","A desultory conversation drifted across three topics.","두서없는 대화가 세 가지 주제를 떠돌았다.","aimless, random"],["profligate","형/명","낭비하는, 방탕한","'프로' 선수처럼 '플리'하게 돈을 쓴다 — 씀씀이가 헤픈","The regime was profligate with public money.","그 정권은 공적 자금을 낭비했다.","extravagant, wasteful"],["reticent","형","말을 아끼는, 과묵한","'레'터를 '티'끔만 — 편지를 조금만 써서 보낸다","He was reticent about his role in the deal.","그는 그 거래에서 자신의 역할에 대해 말을 아꼈다.","reserved, tight-lipped"],["ascendant","형","세력을 얻는, 지배적인","'어센'트 — 계단을 올라 위층에 군림한다","The theory was ascendant in the 1960s.","그 이론은 1960년대에 지배적이었다.","dominant, rising"],["dilatory","형","지연시키는, 꾸물거리는","'딜'레이만 '토리' 잡고 미룬다","The ministry's dilatory response worsened the crisis.","부처의 지연된 대응이 위기를 키웠다.","delaying, sluggish"],["recantation","명","철회, 번복","'리' '캔' '테이션' — 캔 뚜껑을 다시 닫아 말한 것을 되돌린다","The book reads as a recantation of his early views.","그 책은 그의 초기 견해에 대한 철회처럼 읽힌다.","retraction, repudiation"],["ingrained","형","뿌리 깊은, 몸에 밴","'인' '그레인' — 씨앗이 살갗 속으로 파고들어 박히듯 깊다","The habit is so ingrained that it feels natural.","그 습관은 너무 뿌리 깊어 자연스럽게 느껴진다.","deep-rooted, entrenched"],["sparse","형","희박한, 드문드문한","'스'산에 '파'리처럼 점점이 흩어진다","The evidence is sparse and contradictory.","증거는 희박하고 상충한다.","scanty, thin"],["incidental","형","부수적인, 우연한","'인' '사이드' — 옆에 끼어든 곁다리","The detail seemed incidental but proved decisive.","그 세부는 부수적으로 보였지만 결정적이었다.","minor, secondary"],["provisional","형","잠정적인, 임시의","'프로' '비전' — 비전을 세워 두되 아직 확정은 아니다","The findings are provisional and must be replicated.","그 결과는 잠정적이며 재현되어야 한다.","tentative, interim"],["incompatible","형","양립할 수 없는","'인' '컴' '패티' — 같은 접시에 담을 수 없는 두 요리","The two accounts are incompatible.","그 두 진술은 양립할 수 없다.","mutually exclusive"],["ephemeral","형","덧없는, 하루살이의","'이' '페' '머' — 페인트처럼 금방 마르고 사라진다","Fame in that industry is ephemeral.","그 업계의 명성은 덧없다.","fleeting, transient"],["aberrant","형","정상을 벗어난, 이상한","'아' '베어' '런트' — 길에서 곰처럼 벗어나 헤맨다","The reading was dismissed as aberrant.","그 해석은 정상을 벗어난 것으로 치부되었다.","deviant, abnormal"],["immutable","형","변하지 않는","'임' '뮤' '터블' — 뮤직박스가 같은 곡만 반복한다","The law was treated as immutable.","그 법은 불변하는 것으로 취급되었다.","fixed, unchangeable"],["obfuscate","동","혼란스럽게 하다, 흐리다","'옵' '퍼스' '케이트' — 퍼스를 뒤집어 써 얼굴을 가린다","The memo obfuscates rather than explains.","그 메모는 설명하기보다 흐리게 만든다.","confuse, cloud"],["conspicuous","형","눈에 띄는, 두드러진","'콘' '스피' '큐' '어스' — 무대에 세워져 스피커처럼 눈에 띈다","The omission was conspicuous.","그 누락은 눈에 띄었다.","noticeable, prominent"],["rudimentary","형","기초적인, 미숙한","'루' '디' '멘' — 맨손 수준의 기초 도구","The tools were rudimentary but effective.","그 도구들은 기초적이지만 효과적이었다.","basic, primitive"],["indigenous","형","토착의, 원주민의","'인' '디' '제너스' — 그 땅에서 처음부터 태어난","The plant is indigenous to the island.","그 식물은 그 섬의 토착종이다.","native, endemic"],["ubiquitous","형","어디에나 있는","'유' '비'크' '이' '터스' — 유비쿼터스, 어디서든 잡힌다","Smartphones are now ubiquitous.","스마트폰은 이제 어디에나 있다.","omnipresent, pervasive"],["tentative","형","잠정적인, 조심스러운","'텐' '터' '티브' — 텐트를 살짝만 쳐 놓고 지켜본다","They reached a tentative agreement.","그들은 잠정적 합의에 이르렀다.","provisional, hesitant"],["dogmatic","형","독단적인","'도그' '마' — 개처럼 으르렁대며 자기 말만 옳다 한다","He is dogmatic about matters of method.","그는 방법론에 대해 독단적이다.","opinionated, doctrinaire"],["facetious","형","익살스러운, 농담조의","'페이스' '셔스' — 얼굴에 웃음을 띠고 농담한다","The remark was facetious, not hostile.","그 발언은 적대적이 아니라 농담조였다.","flippant, joking"],["derivative","형","독창성 없는, 파생된","'디' '리버' — 다른 데서 실어 온 것뿐","The design is derivative of a 1950s original.","그 디자인은 1950년대 원작에서 파생된 것이다.","unoriginal, imitative"],["pernicious","형","해로운, 파괴적인","'퍼' '니' '셔스' — 퍼렇게 멍들 정도로 해롭다","The myth has a pernicious effect on policy.","그 신화는 정책에 해로운 영향을 준다.","harmful, destructive"],["quintessential","형","전형적인, 본질적인","'퀸' '테센셜' — 여왕의 정수만 모은 것","It is the quintessential port city.","그곳은 전형적인 항구 도시다.","typical, archetypal"],["recalcitrant","형","고집 센, 말을 듣지 않는","'리' '칼' '시' '트런트' — 칼을 빼 들고 버틴다","The recalcitrant faction blocked the vote.","고집 센 파벌이 표결을 막았다.","defiant, stubborn"],["soporific","형","졸음을 유발하는","'소' '포' '리' '픽' — 소파에 누우면 잠이 온다","The lecture was soporific.","그 강의는 졸음을 유발했다.","sleep-inducing, dull"],["capricious","형","변덕스러운","'캡' '리' '셔스' — 모자(캡)를 이리저리 바꿔 쓴다","The rules were applied in a capricious manner.","규칙은 변덕스럽게 적용되었다.","fickle, unpredictable"],["incisive","형","날카로운, 예리한","'인' '사이' '시브' — 사이를 정확히 잘라 들어간다","She wrote an incisive critique.","그녀는 예리한 비평을 썼다.","sharp, penetrating"],["amorphous","형","정체불명의, 형태 없는","'아' '모프' '퍼스' — 모양(morph)이 없는 덩어리","The movement remained amorphous.","그 운동은 형태 없이 흩어져 있었다.","shapeless, unformed"],["cursory","형","피상적인, 대충 하는","'커' '서리' — 커서만 휙 지나가며 본다","A cursory glance revealed nothing.","대충 훑어보는 것으로는 아무것도 드러나지 않았다.","superficial, hasty"],["disingenuous","형","솔직하지 못한, 겉만 순진한","'디스' '인' '제뉴어스' — 순진한 척하지만 진짜는 아니다","It would be disingenuous to deny the link.","그 연관을 부인하는 것은 솔직하지 못하다.","insincere, evasive"],["egregious","형","지독한, 악명 높은","'이' '그리' '저스' — 그리 크게 저지른 실수","The error was egregious and public.","그 실수는 지독했고 공개적이었다.","flagrant, blatant"],["germane","형","관련 있는, 적절한","'저' '메인' — 저 메인 주제에 딱 붙어 있다","Your objection is not germane to the question.","당신의 이의는 그 질문과 관련이 없다.","relevant, pertinent"],["judicious","형","분별 있는, 현명한","'주' '디' '셔스' — 판사(judge)처럼 신중히 고른다","A judicious use of quotations strengthens the essay.","인용을 분별 있게 쓰면 글이 강해진다.","prudent, sensible"],["meticulous","형","꼼꼼한, 세심한","'메' '티' '큘' '러스' — 티 하나까지 큐레이터처럼 살핀다","The archive is meticulously catalogued.","그 기록물은 꼼꼼히 목록화되어 있다.","scrupulous, thorough"],["nascent","형","태동기의, 막 생겨나는","'네' '이' '센트' — 갓 태어나 냄새가 남은 상태","The industry was still nascent in 1995.","그 산업은 1995년에 아직 태동기였다.","emerging, incipient"],["parochial","형","편협한, 지역에 갇힌","'패' '로' '키얼' — 교구(parish) 울타리 안만 본다","The debate has been oddly parochial.","그 논쟁은 이상하리만큼 편협했다.","insular, narrow"],["scathing","형","신랄한, 통렬한","'스' '케이' '딩' — 케이블에 긁힌 듯 아프게 비판한다","The review was scathing.","그 서평은 신랄했다.","withering, harsh"],["tenuous","형","빈약한, 근거가 약한","'테' '뉴' '어스' — 뉴스도 못 될 만큼 가느다란 연결","The link between the two events is tenuous.","두 사건의 연결은 빈약하다.","flimsy, weak"],["unassailable","형","공격할 수 없는, 확고한","'언' '어세일' '러블' — 아무도 어세일(공격) 못 한다","Her position is unassailable.","그녀의 지위는 확고하다.","impregnable, irrefutable"],["vapid","형","김빠진, 무미건조한","'바' '피드' — 바람 빠진 피디(음료)처럼 밋밋하다","The film is beautiful but vapid.","그 영화는 아름답지만 무미건조하다.","insipid, dull"],["vindicate","동","정당함을 입증하다, 무죄를 밝히다","'빈' '디' '케이트' — 빈손으로 와서 케이트의 결백을 세운다","The letters vindicated his account.","그 편지들은 그의 진술이 옳았음을 입증했다.","justify, clear"],["esoteric","형","난해한, 소수만 아는","에'소' '테릭' — 아는 사람만 모인 소규모 모임에서만 통하는 어려운 말","The journal was criticized for its esoteric vocabulary.","그 학술지는 난해한 어휘 때문에 비판받았다.","obscure, arcane"]],"grammar":[["전치사 관용 — Despite of는 없다",["despite / in spite of + 명사(구). **despite of는 오류**.","be credited **with** / be accused **of** / be subject **to**.","regardless **of** / irrespective **of** / in terms **of**."],[["O","Despite numerous investigations, the debate is unresolved."],["X","Despite of numerous investigations, the debate is unresolved."],["O","The conference is credited with dividing the globe."],["X","The conference is credited for dividing the globe."]]],["lie / lay — 자동사와 타동사",["lie(눕다) - lay - lain - lying / lay(놓다) - laid - laid - laying.","had lain(자동사 과거분사) / had laid(타동사).","lie(거짓말하다)는 규칙동사: lied."],[["O","The manuscript had lain unnoticed for centuries."],["X","The manuscript had laid unnoticed for centuries."],["O","She laid the folder on the table."],["X","She lay the folder on the table."]]],["주어-동사 수일치 — 문장 끝까지 보기",["주어와 동사 사이에 전치사구·관계절이 끼어도 주어는 그대로.","The patients who ~ **are** / A system which ~ **is**.","one of the + 복수 + **단수동사** / the only one of ~ who + **단수동사**."],[["O","The patients who remember every detail are miserable."],["X","The patients who remember every detail is miserable."],["O","The restoration has changed how the poems sound."],["X","The restoration have changed how the poems sound."]]],["관계대명사 — 콤마 뒤에는 which, that 금지",["제한적 용법: that/which 모두 가능. **비제한적(콤마) 용법: which만**.","전치사 + which / 전치사 + whom.","what = the thing that (선행사 없음)."],[["O","Eyewitness testimony, which courts once trusted, is fragile."],["X","Eyewitness testimony, that courts once trusted, is fragile."],["O","What we learned since has changed the reading."],["X","That we learned since has changed the reading."]]],["병렬구조 — 원형동사를 끝까지",["must + A, B, and C: 세 항목이 모두 **원형동사**여야 합니다.","to A, to B, and to C / A, B, and C.","전치사 병렬: in A, in B, and in C."],[["O","An author must state the question, summarize the method, and indicate the limits."],["X","An author must state the question, summarize the method, and the limits."],["O","The policy aims at reducing cost, improving access, and raising quality."],["X","The policy aims at reducing cost, improving access, and to raise quality."]]],["분사 — 현재분사와 과거분사의 방향",["감정을 **일으키는** 대상은 -ing: a surprising result.","감정을 **느끼는** 사람은 -ed: a surprised reader.","수동·완료의 의미면 과거분사: an unattached atom(붙지 않은 원자)."],[["O","Each unattached oxygen atom then joins a molecule."],["X","Each unattaching oxygen atom then joins a molecule."],["O","The result was surprising to everyone in the room."],["X","The result was surprised to everyone in the room."]]],["도치 — 부정어·only가 앞에 오면",["Never / Rarely / Little / Not until + **조동사 + 주어**.","Only when/after + 절 + **조동사 + 주어**.","So + 형용사 + **be/조동사 + 주어** that ~."],[["O","Not until the map appeared did the pattern become visible."],["X","Not until the map appeared the pattern became visible."],["O","Only after the war did the standard spread."],["X","Only after the war the standard spread."]]],["가정법 — were to / had p.p.",["If + 주어 + **were to** + 원형: 먼 미래의 가정.","If + **had p.p.**, would have p.p.","Without / But for + 명사 = if it were not for."],[["O","If the standard were to change, every device would age at once."],["X","If the standard would change, every device would age at once."],["O","Had the court asked, the answer would have been different."],["X","If the court would have asked, the answer would have been different."]]],["시제 — 과거완료와 현재완료의 경계",["과거의 한 시점보다 **앞선** 일은 had p.p.","과거부터 현재까지 이어지면 have p.p.","by the time + 과거 → 주절 had p.p."],[["O","By 1970 the figure had fallen to about 16 cents."],["X","By 1970 the figure has fallen to about 16 cents."],["O","Scholars had assumed for decades that the text was a forgery."],["X","Scholars have assumed for decades that the text was a forgery in 1930."]]],["수동태 — 자동사·자동사구는 수동 불가",["happen / occur / appear / consist of / belong to는 수동형 없음.","be composed of / be made up of로 바꿔 씁니다.","be + p.p. + by: 행위자."],[["O","The collection consists of three parts."],["X","The collection is consisted of three parts."],["O","The change occurred without any announcement."],["X","The change was occurred without any announcement."]]],["to부정사와 동명사 — 목적어 자리",["avoid / mind / consider / suggest + **동명사**.","want / decide / hope / refuse + **to부정사**.","be used to + 동명사(익숙하다) / used to + 원형(과거의 습관)."],[["O","The editors avoided regularizing the punctuation."],["X","The editors avoided to regularize the punctuation."],["O","She is used to working from manuscripts."],["X","She is used to work from manuscripts."]]],["형용사·부사 — hard/hardly, late/lately",["hard(열심히) / hardly(거의 ~않다).","late(늦게) / lately(최근에).","감각동사 + 형용사: looks strange, sounds odd."],[["O","The two sides hardly spoke during the hearing."],["X","The two sides hard spoke during the hearing."],["O","The proposal sounds reasonable."],["X","The proposal sounds reasonably."]]],["접속사와 전치사 — although / because",["although/because + **절** / despite/because of + **명사(구)**.","so that + 절 / so as to + 원형.","while + 절(반면에·동시에)."],[["O","Because the evidence was thin, the case collapsed."],["X","Because of the evidence was thin, the case collapsed."],["O","Although the price fell, demand did not rise."],["X","Although the fall in price, demand did not rise."]]],["대명사 — it / them / themselves",["주어와 같은 대상을 다시 받을 때 재귀대명사.","앞 명사(구)의 반복은 that/those로.","단수 they는 문어체 시험에서 감점 소지가 있어 피합니다."],[["O","The editors blamed themselves for the delay."],["X","The editors blamed them for the delay."],["O","The rules of 1924 were stricter than those of 1950."],["X","The rules of 1924 were stricter than 1950."]]],["관사 — 무관사 총칭과 the",["복수 총칭: **무관사** (Consumers prefer …).","the + 형용사 = 집단(the rich).","직업·신분 표시: a lawyer, an editor."],[["O","Consumers experience this as a sudden failure."],["X","The consumers experience this as a sudden failure."],["O","The rich benefit most from the discount."],["X","Rich benefit most from the discount."]]],["어순 — enough / too / such",["형용사 + **enough** + to부정사.","**such** + a + 형용사 + 명사 / **so** + 형용사 + a + 명사.","too + 형용사 + to부정사."],[["O","The evidence was strong enough to reopen the case."],["X","The evidence was enough strong to reopen the case."],["O","It was such a strange result that nobody trusted it."],["X","It was so strange a result that nobody trusted it."]]],["강조 — do / it is ~ that",["동사 강조: 주어 + do/does/did + **원형**.","It is/was + 강조 대상 + that ~ (분열문).","very + 명사 앞에는 the/this가 필요: the very idea."],[["O","The report does contradict the earlier finding."],["X","The report does contradicts the earlier finding."],["O","It was the discount, not the trial, that shaped the choice."],["X","It was the discount, not the trial, what shaped the choice."]]],["관계부사 — where / when / how",["장소 + where, 시간 + when, 방법 + how(또는 the way).","**the way how는 오류** (the way that / the way in which).","선행사가 없으면 what."],[["O","That is the way she works."],["X","That is the way how she works."],["O","The decade when the standard spread was the 1880s."],["X","The decade when the standard spread it was the 1880s."]]]]};
+/* ============================================================
+   편입영어 실전 웹앱 — 앱 로직
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var CFG = window.__CFG__;
+  var DATA = window.__DATA__;
+  var KEY = 'pkl.' + CFG.id + '.v1';
+  var CIRC = ['①', '②', '③', '④', '⑤'];
+  var LET = ['A', 'B', 'C', 'D', 'E'];
+  var FS_LABEL = ['', '보통', '크게', '아주 크게'];
+
+  /* ---------------- utils ---------------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(s) {
+    if (s == null) return '';
+    var t = esc(s);
+    t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    t = t.replace(/\[([^\]\n]{1,80})\]/g, '<u class="u">$1</u>');
+    t = t.replace(/\(([A-E])\)/g, '<i class="mk">($1)</i>');
+    t = t.replace(/([①②③④⑤])/g, '<i class="mk">$1</i>');
+    return t;
+  }
+  function paras(s) {
+    if (!s) return '';
+    return String(s).split(/\n+/).filter(function (p) { return p.trim(); })
+      .map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('');
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function mmss(ms) {
+    ms = Math.max(0, ms);
+    var s = Math.round(ms / 1000);
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+  function hhmm(ms) {
+    var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    return (h ? h + '시간 ' : '') + m + '분 ' + (s % 60) + '초';
+  }
+  function kdate(ms) { var d = new Date(ms); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function pts(n) { return (Math.round(n * 10) / 10) + '점'; }
+  function toast(msg, ms) {
+    var t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, ms || 1900);
+  }
+  function store(v) { try { localStorage.setItem(KEY, v); return true; } catch (e) { return false; } }
+  function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+
+  /* ---------------- data prep ---------------- */
+  var UNITS = DATA.blocks.map(function (b, i) { var u = {}; for (var k in b) u[k] = b[k]; u.idx = i; return u; });
+  var QMAP = {}, TOTAL = 0;
+  UNITS.forEach(function (u) {
+    u.items.forEach(function (it) { QMAP[it.no] = { u: u, it: it }; TOTAL++; });
+  });
+
+  /* ---------------- state ---------------- */
+  function examDefault() {
+    return {
+      status: 'idle', answers: {}, flags: {}, remaining: CFG.minutes * 60000, endAt: null,
+      unit: 0, unitTimes: {}, startedAt: null, submittedAt: null, result: null, filter: 'all'
+    };
+  }
+  function defState() {
+    return {
+      v: 1, exam: examDefault(),
+      vocab: { status: {}, idx: 0, mode: 'all', seq: null, shuffled: false },
+      grammar: { res: {} },
+      ui: { tab: 'home', fsIdx: 1 }
+    };
+  }
+  function plain(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+  function mergeState(d, o) {
+    if (!plain(d) || !plain(o)) return o === undefined ? d : o;
+    var out = {};
+    for (var k in d) out[k] = d[k];
+    for (var k2 in o) {
+      if (plain(out[k2]) && plain(o[k2])) out[k2] = mergeState(out[k2], o[k2]);
+      else out[k2] = o[k2];
+    }
+    return out;
+  }
+  var S = loadState();
+  function loadState() {
+    var raw = read();
+    if (!raw) return defState();
+    try { return mergeState(defState(), JSON.parse(raw)); } catch (e) { return defState(); }
+  }
+  var saveT = null;
+  function save() {
+    clearTimeout(saveT);
+    saveT = setTimeout(function () { store(JSON.stringify(S)); }, 100);
+  }
+
+  /* ---------------- font size ---------------- */
+  function applyFs() {
+    var n = S.ui.fsIdx || 1;
+    document.documentElement.className = 'fs-' + n;
+    var l = $('#fsLbl'); if (l) l.textContent = FS_LABEL[n];
+  }
+  function cycleFs() {
+    S.ui.fsIdx = (S.ui.fsIdx || 1) % 3 + 1;
+    save(); applyFs();
+    toast('글자 크기 — ' + FS_LABEL[S.ui.fsIdx], 1300);
+  }
+
+  /* ---------------- tabs ---------------- */
+  var VIEWS = ['home', 'exam', 'vocab', 'grammar', 'strategy'];
+  function showTab(name) {
+    if (VIEWS.indexOf(name) < 0) name = 'home';
+    S.ui.tab = name; save();
+    $$('section[data-view]').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-view') === name); });
+    $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === name)); });
+    document.body.classList.toggle('focus', name === 'exam' && S.exam.status === 'running');
+    if (name === 'home') renderHome();
+    if (name === 'exam') renderExam();
+    if (name === 'vocab') renderVocab();
+    if (name === 'grammar') renderGrammar();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- home ---------------- */
+  function daysLeft() {
+    var now = new Date();
+    var seoul = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
+    var todayUTC = Date.UTC(seoul.getFullYear(), seoul.getMonth(), seoul.getDate());
+    var exUTC = Date.UTC(CFG.examYMD[0], CFG.examYMD[1], CFG.examYMD[2]);
+    return Math.round((exUTC - todayUTC) / 86400000);
+  }
+  function renderHome() {
+    var known = 0, unsure = 0, seen = Object.keys(S.vocab.status).length;
+    DATA.vocab.forEach(function (v) {
+      var st = S.vocab.status[v[0]];
+      if (st === 'known') known++; else if (st === 'unsure') unsure++;
+    });
+    var gtotal = 0, gok = 0;
+    for (var k in S.grammar.res) { gtotal++; if (S.grammar.res[k]) gok++; }
+    var d = daysLeft(), ex = S.exam, res = ex.result;
+    var examLine = ex.status === 'running' ? '진행 중 · 남은 시간 ' + mmss(ex.remaining)
+      : ex.status === 'paused' ? '⏸ 일시정지 · 남은 시간 ' + mmss(ex.remaining)
+        : res ? '최근 ' + (Math.round(res.score * 10) / 10) + '점 · ' + kdate(ex.submittedAt) : '아직 응시하지 않았습니다';
+    $('#homeRoot').innerHTML =
+      '<div class="hero">' +
+      '<div class="htop"><div class="kick">' + CFG.kicker + '</div>' +
+      '<div class="dday">' + (d >= 0 ? '<b>D-' + d + '</b>' : '<b>D+' + (-d) + '</b>') + '<span>' + CFG.examDateLabel + '</span></div></div>' +
+      '<h1>' + CFG.emoji + ' ' + CFG.school + ' 편입영어 실전</h1>' +
+      '<div class="sub">' + CFG.subtitle + '</div>' +
+      '<div class="facts">' + CFG.facts.map(function (f) { return '<span class="f">' + f + '</span>'; }).join('') + '</div></div>' +
+      '<div class="grid2" style="margin-top:12px">' +
+      tile('📝', '실전 모의고사 ' + CFG.total + '문항', examLine,
+        ex.status === 'idle' ? 0 : (Object.keys(ex.answers).length / TOTAL) * 100,
+        ex.status === 'idle' ? '시작하기' : (ex.status === 'running' || ex.status === 'paused' ? '이어서 풀기' : '결과 보기'), 'exam') +
+      tile('🗂', '어휘 ' + DATA.vocab.length + ' 플래시카드', known + '개 앎 · ' + unsure + '개 헷갈림 · ' + (DATA.vocab.length - seen) + '개 안 봄',
+        (seen / DATA.vocab.length) * 100, '카드 열기', 'vocab') +
+      tile('🔤', '문법 ' + DATA.grammar.length + '포인트 · O/X', gtotal ? ('푼 ' + gtotal + '문항 · 정답률 ' + Math.round((gok / gtotal) * 100) + '%') : 'O/X 문장 ' + gCountSent() + '개로 확인',
+        gtotal ? (gok / gtotal) * 100 : 0, '퀴즈 시작', 'grammar') +
+      tile('🧭', '유형 해부 · 꿀팁 · 전략', CFG.stgShort, 0, '전략 보기', 'strategy') +
+      '</div>' +
+      '<div class="card pad" style="margin-top:12px">' +
+      '<div class="row" style="justify-content:space-between"><h3 style="font-size:15px">진도 백업</h3><span class="tiny muted">이 브라우저에 자동 저장</span></div>' +
+      '<div class="row wrapf" style="margin-top:10px">' +
+      '<button class="btn" data-act="export">JSON 내보내기</button>' +
+      '<button class="btn" data-act="import">불러오기</button>' +
+      '<button class="btn ghost" data-act="reset">전체 초기화</button>' +
+      '<input type="file" id="impFile" accept="application/json,.json" class="sr">' +
+      '</div>' +
+      '<div class="tiny muted" style="margin-top:8px">다른 기기에서 그대로 복원할 수 있습니다. (오답·어휘 상태·O/X 기록 포함)</div>' +
+      '</div>' +
+      '<div class="foot"><b>안내</b> — 이 앱의 ' + CFG.total + '문항은 ' + CFG.school + '의 공개 문제지에서 확인한 문항 수·배점·배치·발문 유형을 그대로 따라 새로 쓴 <b>동형 실전 모의고사</b>입니다. 실제 기출 원문이 아니며, ' + CFG.school + '는 정답을 공개하지 않으므로 ‘실제 기출 정답’이 아닙니다. 어휘·문법 카드와 유형·전략 탭의 시험 제원은 입학처 공개 자료를 근거로 했습니다.<br>외부 스크립트·CDN을 쓰지 않아 오프라인에서도 그대로 동작합니다.</div>';
+  }
+  function gCountSent() { var n = 0; DATA.grammar.forEach(function (g) { n += g[2].length; }); return n; }
+  function tile(ic, title, line, pct, cta, tab) {
+    return '<button class="tile" data-goto="' + tab + '">' +
+      '<div class="th"><span class="ic">' + ic + '</span>' + esc(title) + '</div>' +
+      '<div class="num">' + esc(line) + '</div>' +
+      '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, pct || 0)) + '%"></i></div>' +
+      '<div class="row" style="margin-top:9px"><span class="tiny" style="font-weight:800;color:var(--accent)">' + cta + ' →</span></div>' +
+      '</button>';
+  }
+
+  /* ---------------- exam core ---------------- */
+  var host = null;
+  var tickId = null, warn5 = false, warn1 = false, unitEnter = 0;
+
+  function examElapsed() { return CFG.minutes * 60000 - S.exam.remaining; }
+  function answeredN() { return Object.keys(S.exam.answers).length; }
+
+  function startExam() {
+    S.exam = examDefault();
+    S.exam.status = 'running';
+    S.exam.startedAt = Date.now();
+    S.exam.endAt = Date.now() + S.exam.remaining;
+    warn5 = warn1 = false;
+    save(); showTab('exam');
+    startTick(); unitEnter = Date.now();
+  }
+  function resumeExam() {
+    flushUnit();
+    S.exam.status = 'running';
+    S.exam.endAt = Date.now() + S.exam.remaining;
+    save(); showTab('exam');
+    startTick(); unitEnter = Date.now();
+  }
+  function pauseExam() {
+    flushUnit();
+    S.exam.remaining = Math.max(0, (S.exam.endAt || Date.now()) - Date.now());
+    S.exam.status = 'paused'; S.exam.endAt = null;
+    stopTick(); save(); renderExam();
+  }
+  function startTick() { stopTick(); tickId = setInterval(tick, 250); tick(); }
+  function stopTick() { if (tickId) { clearInterval(tickId); tickId = null; } }
+  function tick() {
+    if (S.exam.status !== 'running') return;
+    var left = S.exam.endAt - Date.now();
+    S.exam.remaining = Math.max(0, left);
+    paintTimer();
+    if (left <= 0) { stopTick(); submitExam(true); return; }
+    if (left <= 60000 && !warn1) { warn1 = true; toast('1분 남았습니다', 2600); }
+    else if (left <= 300000 && !warn5) { warn5 = true; toast('5분 남았습니다', 2400); }
+  }
+  function paintTimer() {
+    var t = $('#clockT'); if (!t) return;
+    t.textContent = mmss(S.exam.remaining);
+    var c = t.parentNode;
+    c.classList.toggle('low', S.exam.remaining <= 300000 && S.exam.remaining > 60000);
+    c.classList.toggle('crit', S.exam.remaining <= 60000);
+    var m = $('#clockM');
+    if (m) m.innerHTML = '남음 · 경과 ' + mmss(examElapsed());
+  }
+  function flushUnit() {
+    if (!unitEnter || S.exam.status !== 'running') { unitEnter = 0; return; }
+    var d = Date.now() - unitEnter;
+    if (d > 0) S.exam.unitTimes[S.exam.unit] = (S.exam.unitTimes[S.exam.unit] || 0) + d;
+    unitEnter = 0;
+  }
+
+  function renderExam() {
+    host = $('#examRoot');
+    if (!host) return;
+    document.body.classList.toggle('focus', S.exam.status === 'running');
+    if (S.exam.status === 'done') { renderResult(); return; }
+    if (S.exam.status === 'running') { renderRun(); startTick(); return; }
+    if (S.exam.status === 'paused') { renderPaused(); return; }
+    renderStart();
+  }
+
+  function renderStart() {
+    var rows = '', seen = {};
+    UNITS.forEach(function (u) {
+      var key = [u.label, u.kind_label, u.points, u.items.length].join('|');
+      if (seen[key]) return; seen[key] = 1;
+      rows += '<tr><td class="num">' + esc(u.label) + '</td><td>' + esc(u.kind_label) + '</td><td class="num">' + u.items.length + '</td><td class="num">' + esc(u.points) + '</td></tr>';
+    });
+    var last = S.exam.result;
+    host.innerHTML =
+      '<div class="exam-intro">' +
+      '<div class="card pad">' +
+      '<div class="row"><span class="chip gold">PART 3</span><span class="chip">' + CFG.school + ' 동형</span><span class="chip">' + CFG.optN + '지선다</span></div>' +
+      '<h2 style="font-size:22px;margin:11px 0 5px">실전 모의고사 ' + CFG.total + '문항 · ' + CFG.minutes + '분</h2>' +
+      '<p class="muted" style="font-size:13.5px">' + esc(CFG.examBlurb) + '</p>' +
+      '<div class="stat3">' +
+      '<div><b>' + CFG.total + '</b><span>문항</span></div>' +
+      '<div><b>' + CFG.minutes + '분</b><span>시험 시간</span></div>' +
+      '<div><b>100점</b><span>차등 배점</span></div>' +
+      '</div>' +
+      '<div class="note" style="margin-top:12px"><span class="t">시작 전에</span>' +
+      '시작하면 타이머가 흐릅니다(일시정지 가능). 답을 고를 때마다 자동 저장되므로 앱을 닫아도 이어서 풀 수 있습니다. 제출하면 배점대로 즉시 채점되고, 합격 가능성 진단과 전 문항 해설이 열립니다.</div>' +
+      '<div style="margin-top:12px">' +
+      (S.exam.remaining < CFG.minutes * 60000 && answeredN() > 0
+        ? '<button class="btn primary big" data-act="resume">이어서 풀기 · ' + answeredN() + '문항 응답됨</button>' +
+        '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="start-fresh">처음부터 다시 시작</button>'
+        : '<button class="btn primary big" data-act="start">시험 시작</button>') +
+      '</div></div>' +
+      '<div class="card pad">' +
+      '<h3 style="font-size:15px;margin-bottom:6px">문항 구성</h3>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>번호</th><th>유형</th><th class="c">문항</th><th class="c">배점</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div>' +
+      '<div class="tiny muted" style="margin-top:8px">합계 ' + CFG.total + '문항 · 100점 만점 · ' + esc(CFG.pointNote) + '</div>' +
+      (last ? '<div class="divider"></div><div class="row" style="justify-content:space-between"><span class="small"><b>최근 결과</b> ' + (Math.round(last.score * 10) / 10) + '점 · ' + kdate(S.exam.submittedAt) + '</span><button class="btn sm" data-act="to-result">리포트 보기</button></div>' : '') +
+      '</div></div>';
+  }
+
+  function renderPaused() {
+    host.innerHTML =
+      '<div class="card pad" style="max-width:540px;margin:24px auto;text-align:center">' +
+      '<div style="font-size:40px">⏸</div>' +
+      '<h2 style="font-size:20px;margin:6px 0">일시정지</h2>' +
+      '<p class="muted" style="font-size:13.5px">남은 시간 <b style="color:var(--ink)">' + mmss(S.exam.remaining) + '</b> · 응답 ' + answeredN() + '/' + TOTAL + '문항<br>재개하면 남은 시간부터 다시 흐릅니다.</p>' +
+      '<button class="btn primary big" data-act="resume">계속 풀기</button>' +
+      '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="go-home">홈으로 (답안 유지)</button>' +
+      '</div>';
+  }
+
+  function optLabel(it, i) { return it.marker_mode ? '(' + LET[i - 1] + ')' : CIRC[i - 1]; }
+  function optText(it, i) {
+    var t = it.segs ? it.segs[i - 1] : it.options[i - 1];
+    if (t == null) t = '';
+    return String(t).replace(/^[①②③④⑤]\s*/, '');
+  }
+  function whyMap(it) {
+    var m = {};
+    (it.why || []).forEach(function (w) {
+      var s = String(w).trim(), idx = -1;
+      if (s && CIRC.indexOf(s[0]) >= 0) idx = CIRC.indexOf(s[0]);
+      else { var mm = s.match(/^[(（]([A-E])[)）]/); if (mm) idx = LET.indexOf(mm[1]); }
+      if (idx >= 0) m[idx + 1] = s.replace(/^[①②③④⑤]\s*/, '').replace(/^[(（][A-E][)）]\s*/, '');
+    });
+    return m;
+  }
+
+  function passageHTML(u) {
+    var wc = u.wc ? '<span class="tiny muted">' + u.wc + '단어</span>' : '';
+    return '<aside class="pp sticky" id="pp">' +
+      '<div class="ph"><span class="tag">지문</span><span>' + esc(u.label) + '</span>' + wc +
+      '<span class="spacer"></span>' +
+      '<button class="btn sm ghost" data-act="fs-cycle" title="글자 크기">가<i style="font-style:normal;font-size:10px">±</i></button>' +
+      '</div>' +
+      '<div class="pb serif" id="ppBody">' + paras(u.passage) + '</div>' +
+      '</aside>';
+  }
+
+  function qcardHTML(u, it, mode) {
+    var mine = S.exam.answers[it.no];
+    var show = (mode === 'review');
+    var flag = S.exam.flags[it.no];
+    var opts = '';
+    for (var i = 1; i <= it.options.length; i++) {
+      var cls = 'opt';
+      if (show) {
+        if (i === it.answer) cls += ' right';
+        else if (mine === i) cls += ' wrong';
+        else cls += ' dim';
+      } else if (mine === i) cls += ' sel';
+      opts += '<button class="' + cls + '" data-q="' + it.no + '" data-o="' + i + '"' + (show ? ' disabled' : '') + '>' +
+        '<span class="k">' + optLabel(it, i) + '</span>' +
+        '<span class="v">' + fmt(optText(it, i)) + '</span></button>';
+    }
+    var body = '<article class="qcard" data-card="' + it.no + '" id="q' + it.no + '">' +
+      '<div class="qhead"><span class="qno">' + it.no + '</span>' +
+      '<span class="pts">' + pts(it.points) + '</span>' +
+      '<span class="spacer"></span>' +
+      (show ? '' : '<button class="btn sm ghost" data-act="flag" data-q="' + it.no + '" aria-pressed="' + (flag ? 'true' : 'false') + '">' + (flag ? '★ 찜' : '☆ 찜') + '</button>') +
+      '</div>' +
+      (it.stem && it.stem !== u.instr ? '<div class="stem">' + fmt(it.stem) + '</div>' : '') +
+      (it.text ? '<div class="qtext serif">' + paras(it.text) + '</div>' : '') +
+      '<div class="opts">' + opts + '</div>';
+    if (mode === 'review') body += reviewBody(it, mine, u);
+    body += '</article>';
+    return body;
+  }
+
+  function reviewBody(it, mine, u) {
+    var wm = whyMap(it);
+    var whys = '';
+    for (var i = 1; i <= it.options.length; i++) {
+      if (i === it.answer) continue;
+      var txt = wm[i] || '위 정답 근거와 대조해 이 선지가 어긋나는 지점을 확인하세요.';
+      whys += '<li><span class="b">' + CIRC[i - 1] + '</span><span>' + fmt(txt) + '</span></li>';
+    }
+    var okWhy = wm[it.answer] ? '<div class="small" style="margin-top:6px">' + fmt(wm[it.answer]) + '</div>' : '';
+    return '<div class="exbox key"><div class="lab">정답 근거 · ' + CIRC[it.answer - 1] + (it.marker_mode ? ' (' + LET[it.answer - 1] + ')' : '') + '</div>' +
+      fmt(it.key) + okWhy + '</div>' +
+      '<div class="exbox"><div class="lab">선지 소거 — 왜 오답인가</div><ul class="whylist">' + whys + '</ul></div>' +
+      (it.trap ? '<div class="exbox trap"><div class="lab">함정 포인트</div>' + fmt(it.trap) + '</div>' : '') +
+      (u && u.passage ? '<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">지문 다시 보기</summary><div class="qtext serif" style="margin-top:8px">' + paras(u.passage) + '</div></details>' : '');
+  }
+
+  function firstOpenNo(u) {
+    for (var i = 0; i < u.items.length; i++) { if (S.exam.answers[u.items[i].no] == null) return u.items[i].no; }
+    return -1;
+  }
+  function chipsHTML(after) {
+    var out = '';
+    for (var i = 0; i < UNITS.length; i++) {
+      var u = UNITS[i];
+      out += '<div class="row" style="gap:4px;flex:0 0 auto;align-items:center">' +
+        '<span class="tiny muted" style="margin-right:2px">' + esc(u.label) + '</span>';
+      u.items.forEach(function (it) {
+        var cls = 'qb', mine = S.exam.answers[it.no];
+        if (after) {
+          if (mine == null) cls += ' blank';
+          else if (mine === it.answer) cls += ' right';
+          else cls += ' wrong';
+        } else if (mine != null) cls += ' ans';
+        if (S.exam.flags[it.no]) cls += ' flg';
+        if (!after && u.idx === S.exam.unit && it.no === firstOpenNo(u)) cls += ' cur';
+        out += '<button class="' + cls + '" data-jump="' + it.no + '">' + it.no + '</button>';
+      });
+      out += '</div>';
+    }
+    return out;
+  }
+
+  function renderRun() {
+    var u = UNITS[S.exam.unit], two = !!u.passage;
+    host.innerHTML =
+      '<div class="examhead">' +
+      '<div class="clock" id="clock"><b id="clockT">' + mmss(S.exam.remaining) + '</b><span class="meta" id="clockM">남음</span></div>' +
+      '<span class="chip"><span class="lbl">응답 </span><b id="ansN" style="font-variant-numeric:tabular-nums">' + answeredN() + '</b>/' + TOTAL + '</span>' +
+      '<span class="spacer"></span>' +
+      '<button class="btn sm ghost" data-act="fs-cycle" title="글자 크기">가<i style="font-style:normal;font-size:10px">±</i></button>' +
+      '<button class="btn sm" data-act="pause">⏸</button>' +
+      '<button class="btn sm primary" data-act="submit">제출</button>' +
+      '</div>' +
+      '<div class="qstrip">' + chipsHTML(false) + '</div>' +
+      '<div class="exambody ' + (two ? 'two' : '') + '">' +
+      (two ? passageHTML(u) : '') +
+      '<div class="qcol">' +
+      '<div class="card pad" style="padding:12px 14px;background:#fbfcfe">' +
+      '<div class="row wrapf"><span class="chip">' + esc(u.label) + '</span><span class="chip">' + esc(u.kind_label) + '</span><span class="chip gold">' + esc(u.points) + '</span></div>' +
+      (u.instr ? '<div class="' + (u.kr_instr ? 'small' : 'serif') + '" style="margin-top:7px;color:var(--ink2)">' + fmt(u.instr) + '</div>' : '') +
+      '</div>' +
+      u.items.map(function (it) { return qcardHTML(u, it, 'exam'); }).join('') +
+      '</div></div>' +
+      '<div class="exambar">' +
+      '<button class="btn" data-act="prev"' + (S.exam.unit === 0 ? ' disabled' : '') + '>← 이전</button>' +
+      '<div class="mid">' + esc(u.label) + ' · ' + (S.exam.unit + 1) + '/' + UNITS.length + ' 세트<br>' + esc(u.kind_label) + '</div>' +
+      '<button class="btn" data-act="omr">OMR</button>' +
+      (S.exam.unit === UNITS.length - 1
+        ? '<button class="btn primary" data-act="submit">제출</button>'
+        : '<button class="btn primary" data-act="next">다음 →</button>') +
+      '</div>';
+    paintTimer();
+  }
+
+  function goUnit(i) {
+    if (i < 0 || i >= UNITS.length) return;
+    flushUnit(); S.exam.unit = i; unitEnter = Date.now();
+    save(); renderRun(); window.scrollTo(0, 0);
+  }
+  function jumpTo(no) {
+    var q = QMAP[no]; if (!q) return;
+    if (q.u.idx !== S.exam.unit) goUnit(q.u.idx);
+    var card = $('#q' + no);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.classList.add('focus');
+      setTimeout(function () { card.classList.remove('focus'); }, 1400);
+    }
+    paintChips();
+  }
+  function paintChips() {
+    var strip = $('.qstrip'); if (strip) strip.innerHTML = chipsHTML(false);
+    var n = $('#ansN'); if (n) n.textContent = answeredN();
+  }
+  function answer(qno, opt) {
+    if (S.exam.status !== 'running' && S.exam.status !== 'paused') return;
+    if (S.exam.answers[qno] === opt) delete S.exam.answers[qno];
+    else S.exam.answers[qno] = opt;
+    save(); updateQuestionUI(qno); paintChips();
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { } }
+  }
+  function updateQuestionUI(qno) {
+    var card = $('#q' + qno); if (!card) return;
+    var mine = S.exam.answers[qno];
+    $$('.opt', card).forEach(function (b) { b.classList.toggle('sel', Number(b.getAttribute('data-o')) === mine); });
+  }
+
+  /* ---- OMR / modal ---- */
+  function openOMR(after) {
+    var cells = '';
+    for (var no = 1; no <= TOTAL; no++) {
+      var it = QMAP[no].it, mine = S.exam.answers[no], cls = 'c', sub = '';
+      if (after) {
+        if (mine == null) { cls += ' blank'; sub = '—'; }
+        else if (mine === it.answer) { cls += ' right'; sub = 'O'; }
+        else { cls += ' wrong'; sub = 'X'; }
+      } else {
+        if (mine != null) cls += ' ans';
+        if (S.exam.flags[no]) cls += ' flg';
+        sub = mine != null ? CIRC[mine - 1] : (S.exam.flags[no] ? '찜' : '');
+      }
+      cells += '<button class="' + cls + '" data-jump="' + no + '">' + no + '<small>' + sub + '</small></button>';
+    }
+    openModal('OMR 답안표',
+      '<div class="tiny muted">응답 ' + answeredN() + ' · 미응답 ' + (TOTAL - answeredN()) + ' · 찜 ' + Object.keys(S.exam.flags).length + '</div>' +
+      '<div class="omr">' + cells + '</div>' +
+      '<div class="legend"><span><i style="background:var(--a)"></i>응답</span><span><i style="background:#fdf6e7;border:1px solid #efdbae"></i>찜</span>' +
+      '<span><i style="border:1px dashed #c9d4e0;background:#fff"></i>미응답</span>' +
+      (after ? '<span><i style="background:#e8f5ee;border:1px solid #bfe3d2"></i>정답</span><span><i style="background:#fdece8;border:1px solid #f0c8bf"></i>오답</span>' : '') + '</div>' +
+      '<button class="btn ghost big" style="margin-top:12px" data-act="close-modal">닫기</button>');
+  }
+  function openModal(title, bodyHTML) {
+    $('#modalRoot').innerHTML = '<div class="modal"><div class="sheet" role="dialog" aria-label="' + esc(title) + '">' +
+      '<div class="row"><h3>' + esc(title) + '</h3><span class="spacer"></span><button class="btn sm ghost" data-act="close-modal">✕</button></div>' +
+      bodyHTML + '</div></div>';
+  }
+  function closeModal() { $('#modalRoot').innerHTML = ''; }
+
+  /* ---- grading ---- */
+  function grade() {
+    var res = { score: 0, max: 0, correctN: 0, wrongN: 0, blankN: 0, byKind: {}, byPart: {}, byPoints: {}, byTarget: [], elapsed: examElapsed(), high: { got: 0, max: 0, lost: 0 } };
+    var agg = function (map, key, ok, p) {
+      if (!map[key]) map[key] = { c: 0, n: 0, got: 0, max: 0 };
+      map[key].n++; map[key].max += p; if (ok) { map[key].c++; map[key].got += p; }
+    };
+    UNITS.forEach(function (u) {
+      u.items.forEach(function (it) {
+        var mine = S.exam.answers[it.no], ok = mine === it.answer;
+        res.max += it.points;
+        if (mine == null) res.blankN++;
+        else if (ok) { res.correctN++; res.score += it.points; }
+        else res.wrongN++;
+        agg(res.byKind, u.kind_label, ok, it.points);
+        agg(res.byPart, it.part || u.part, ok, it.points);
+        agg(res.byPoints, pts(it.points), ok, it.points);
+        if (it.points >= CFG.highPoint) {
+          res.high.max += it.points;
+          if (ok) res.high.got += it.points; else res.high.lost += it.points;
+        }
+      });
+    });
+    CFG.targets.forEach(function (t) {
+      var got = 0, max = 0, c = 0, n = 0;
+      for (var no = t.from; no <= t.to; no++) {
+        var q = QMAP[no]; if (!q) continue;
+        max += q.it.points; n++;
+        if (S.exam.answers[no] === q.it.answer) { got += q.it.points; c++; }
+      }
+      res.byTarget.push({ label: t.label, got: got, max: max, target: t.target, c: c, n: n });
+    });
+    return res;
+  }
+
+  function submitExam(auto) {
+    if (S.exam.status === 'done') return;
+    flushUnit();
+    S.exam.remaining = Math.max(0, S.exam.endAt ? S.exam.endAt - Date.now() : S.exam.remaining);
+    stopTick();
+    var res = grade();
+    S.exam.result = res; S.exam.status = 'done'; S.exam.submittedAt = Date.now(); S.exam.endAt = null;
+    save();
+    renderExam();
+    toast(auto ? '시간이 종료되어 자동 제출했습니다' : '채점 완료 · ' + (Math.round(res.score * 10) / 10) + '점', 2600);
+  }
+  function confirmSubmit() {
+    var blank = TOTAL - answeredN();
+    openModal('제출할까요?',
+      '<p class="small">응답 <b>' + answeredN() + '</b>문항 · 미응답 <b>' + blank + '</b>문항<br>제출하면 즉시 채점되고 평가 리포트가 열립니다. 답안은 다시 바꿀 수 없습니다.</p>' +
+      (blank ? '<div class="note warn small">미응답 ' + blank + '문항은 0점 처리됩니다. OMR에서 미응답 번호를 확인하세요.</div>' : '') +
+      '<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close-modal">계속 풀기</button>' +
+      '<button class="btn primary" style="flex:1" data-act="do-submit">제출하고 채점</button></div>');
+  }
+
+  /* ---- result ---- */
+  function bar(pct) { return '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>'; }
+  function bandFor(score) {
+    var b = CFG.bands[CFG.bands.length - 1];
+    for (var i = 0; i < CFG.bands.length; i++) {
+      if (score >= CFG.bands[i].min) { b = CFG.bands[i]; break; }
+    }
+    return b;
+  }
+  function renderResult() {
+    var r = S.exam.result;
+    if (!r) { renderStart(); return; }
+    var pct = (r.score / r.max) * 100;
+    var band = bandFor(r.score);
+    var gap = Math.max(0, Math.round((CFG.safeScore - r.score) * 10) / 10);
+
+    var rowsPart = Object.keys(r.byPart).map(function (k) {
+      var v = r.byPart[k], p = (v.got / v.max) * 100;
+      return '<div class="progrow"><span class="l">' + esc(k) + '</span>' + bar(p) +
+        '<span class="r">' + v.c + '/' + v.n + ' · ' + Math.round(p) + '%</span></div>';
+    }).join('');
+    var rowsPts = Object.keys(r.byPoints).map(function (k) {
+      var v = r.byPoints[k], p = (v.got / v.max) * 100;
+      return '<div class="progrow"><span class="l">' + esc(k) + '</span>' + bar(p) +
+        '<span class="r">' + (Math.round(v.got * 10) / 10) + '/' + (Math.round(v.max * 10) / 10) + ' · ' + v.c + '/' + v.n + '</span></div>';
+    }).join('');
+    var tgt = r.byTarget.map(function (t) {
+      var p = (t.got / t.max) * 100;
+      var diff = Math.round((t.got - t.target) * 10) / 10;
+      return '<div class="progrow"><span class="l">' + esc(t.label) + '</span>' + bar(p) +
+        '<span class="r">' + (Math.round(t.got * 10) / 10) + ' / ' + t.max + '</span></div>' +
+        '<div class="tiny" style="margin:-3px 0 7px;color:' + (diff >= 0 ? 'var(--ok)' : 'var(--muted)') + '">목표 ' + t.target + '점 대비 ' + (diff >= 0 ? '+' + diff : diff) + ' · 정답 ' + t.c + '/' + t.n + '</div>';
+    }).join('');
+    var grid = '';
+    for (var no = 1; no <= TOTAL; no++) {
+      var it = QMAP[no].it, mine = S.exam.answers[no];
+      var gc = mine == null ? 'blank' : (mine === it.answer ? 'right' : 'wrong');
+      grid += '<div class="g ' + gc + '">' + no + '<small>' + (mine == null ? '—' : CIRC[mine - 1]) + '</small></div>';
+    }
+    var ut = Object.keys(S.exam.unitTimes).map(function (k) { return { i: Number(k), ms: S.exam.unitTimes[k] }; })
+      .sort(function (a, b) { return b.ms - a.ms; });
+    var slowest = ut.slice(0, 3);
+    var unitRows = '';
+    UNITS.forEach(function (u) {
+      var ms = S.exam.unitTimes[u.idx] || 0;
+      unitRows += '<tr><td class="num">' + esc(u.label) + '</td><td>' + esc(u.kind_label) + '</td><td class="num">' + mmss(ms) + '</td><td class="num">' + Math.round(ms / u.items.length / 1000) + '초</td></tr>';
+    });
+    var avg = r.elapsed / TOTAL;
+
+    // 파트 최약점
+    var weak = null;
+    Object.keys(r.byPart).forEach(function (k) {
+      var v = r.byPart[k], pp = v.got / v.max;
+      if (!weak || pp < weak.pp) weak = { k: k, pp: pp, v: v };
+    });
+
+    // 복습 처방
+    var rx = [];
+    if (r.blankN > 0) rx.push({ t: '미응답 ' + r.blankN + '문항부터 정리', d: 'OMR에서 미응답 번호를 확인하고, 모르는 문항은 30초 안에 소거 후 찍고 넘어가는 규칙을 정하세요.', a: 'omr', b: 'OMR 보기' });
+    if (weak) rx.push({ t: '가장 약한 파트 — ' + weak.k + ' (' + Math.round(weak.pp * 100) + '%)', d: partAdvice(weak.k, weak.pp), a: partAction(weak.k), b: partActionLabel(weak.k) });
+    if (r.high.lost >= 3) rx.push({ t: '고배점 문항에서 ' + (Math.round(r.high.lost * 10) / 10) + '점 손실', d: CFG.highAdvice + ' 지금은 ' + CFG.highPoint + '점 이상 문항에서 ' + (Math.round(r.high.got * 10) / 10) + '/' + r.high.max + '점을 얻었습니다.', a: 'retry-high', b: '고배점 오답 다시 풀기' });
+    if (avg > CFG.secPerQ * 1000 * 1.05) rx.push({ t: '문항당 평균 ' + Math.round(avg / 1000) + '초 — 목표 ' + CFG.secPerQ + '초보다 느림', d: '시간이 모자라면 뒤의 고배점 구간을 통째로 잃습니다. 지문당 상한을 정하고, 상한을 넘긴 세트는 표시만 하고 넘어가세요.', a: 'review', b: '세트별 시간 확인' });
+    if (gap > 0) rx.push({ t: '안정권까지 +' + gap + '점', d: '목표 ' + CFG.safeScore + '점까지 ' + gap + '점입니다. 아래 구간별 목표에서 가장 차이가 큰 구간부터 채우세요.', a: 'retry', b: '틀린 문제 다시 풀기' });
+    if (!rx.length) rx.push({ t: '이번 회차는 실수가 거의 없습니다', d: '다음 회차에서는 시간을 5분 줄여 풀어 보세요. 실전에서는 검토 시간이 남아야 마킹 사고를 막을 수 있습니다.', a: 'start-fresh', b: '한 번 더 풀기' });
+
+    host.innerHTML =
+      '<div class="scorehero">' +
+      '<div class="lbl">' + CFG.schoolEn + ' 동형 모의고사 결과</div>' +
+      '<div class="big"><b>' + (Math.round(r.score * 10) / 10) + '</b><span>/ 100점</span></div>' +
+      '<div class="rowstat"><span>정답 <b>' + r.correctN + '</b></span><span>오답 <b>' + r.wrongN + '</b></span><span>미응답 <b>' + r.blankN + '</b></span><span>소요 <b>' + hhmm(r.elapsed) + '</b></span></div>' +
+      '<div class="diag"><span class="dt ' + band.tone + '"></span>' + esc(band.name) + ' · ' + esc(band.verdict) + '</div>' +
+      '<div style="margin-top:12px">' + '<div class="bar" style="background:rgba(255,255,255,.22)"><i style="width:' + pct + '%;background:#fff"></i></div>' +
+      '<div class="tiny" style="opacity:.82;margin-top:5px">문항당 평균 ' + Math.round(avg / 1000) + '초 (권장 ' + CFG.secPerQ + '초) · ' + kdate(S.exam.submittedAt) + ' 응시</div></div>' +
+      '</div>' +
+
+      // 합격 가능성
+      '<div class="card pad" style="margin-top:12px">' +
+      '<div class="row wrapf"><h3 style="font-size:16px">합격 가능성 &amp; 지원 전략</h3><span class="chip gold">비공식 추정</span></div>' +
+      '<p class="tiny muted" style="margin:6px 0 10px">' + esc(CFG.cutNote) + '</p>' +
+      '<div class="note ' + (band.tone === 'ok' ? 'ok' : band.tone === 'low' ? 'warn' : '') + '">' +
+      '<span class="t"><span class="dt ' + band.tone + '"></span>' + esc(band.name) + ' — ' + esc(band.verdict) + '</span>' +
+      esc(band.summary) + '</div>' +
+      '<div class="rx" style="margin-top:6px"><span class="n">학</span><div class="b"><b>' + esc(CFG.school) + ' 내 지원 학과군</b><p>' + esc(band.dept) + '</p></div></div>' +
+      '<div class="rx"><span class="n">병</span><div class="b"><b>병행 지원 라인</b><p>' + esc(band.parallel) + '</p></div></div>' +
+      '<div class="rx"><span class="n">보</span><div class="b"><b>이번 주 보완</b><p>' + esc(band.fix) + '</p></div></div>' +
+      '<div class="tiny muted" style="margin-top:8px">학사편입 · 학점 ' + esc(CFG.gpa) + ' 기준. ' + esc(CFG.gpaNote) + '</div>' +
+      '<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800">다른 점수대 전략도 보기</summary>' +
+      CFG.bands.map(function (b) {
+        return '<div class="exbox" style="margin-top:8px"><div class="lab">' + esc(b.rangeLabel) + ' · ' + esc(b.name) + '</div>' +
+          '<div style="font-size:13.5px;line-height:1.7"><b>학과</b> ' + esc(b.dept) + '<br><b>병행</b> ' + esc(b.parallel) + '</div></div>';
+      }).join('') + '</details>' +
+      '</div>' +
+
+      // 구간/파트/배점
+      '<div class="grid2" style="margin-top:12px">' +
+      '<div class="card pad"><h3 style="font-size:15px">구간별 · 목표 대비</h3>' +
+      '<div class="tiny muted" style="margin-bottom:6px">' + esc(CFG.targetNote) + '</div>' + tgt + '</div>' +
+      '<div class="card pad"><h3 style="font-size:15px">파트별 정답률</h3>' + rowsPart +
+      '<div class="divider"></div><h3 style="font-size:15px">배점별 정답률</h3>' + rowsPts + '</div>' +
+      '</div>' +
+
+      // 처방
+      '<div class="card pad" style="margin-top:12px"><h3 style="font-size:15px">맞춤 복습 처방</h3>' +
+      rx.slice(0, 4).map(function (x, i) {
+        return '<div class="rx"><span class="n">' + (i + 1) + '</span><div class="b"><b>' + esc(x.t) + '</b><p>' + esc(x.d) + '</p>' +
+          '<button class="btn sm" style="margin-top:7px" data-act="' + x.a + '">' + esc(x.b) + ' →</button></div></div>';
+      }).join('') + '</div>' +
+
+      // 문항맵
+      '<div class="card pad" style="margin-top:12px"><div class="row"><h3 style="font-size:15px">문항 맵</h3><span class="spacer"></span><span class="tiny muted">작은 글씨 = 내 답</span></div>' +
+      '<div class="gridmap">' + grid + '</div></div>' +
+
+      // 시간
+      '<div class="card pad" style="margin-top:12px"><h3 style="font-size:15px">소요 시간 분석</h3>' +
+      '<div class="tiny muted" style="margin-bottom:6px">가장 오래 머문 세트: ' + slowest.map(function (s) { return UNITS[s.i].label + ' (' + mmss(s.ms) + ')'; }).join(' · ') + ' · ' + esc(CFG.timeNote) + '</div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>세트</th><th>유형</th><th class="c">소요</th><th class="c">문항당</th></tr></thead><tbody>' + unitRows + '</tbody></table></div></div>' +
+
+      '<div class="row wrapf" style="margin-top:14px">' +
+      '<button class="btn primary" data-act="retry">틀린 문제만 다시 풀기 (' + (r.wrongN + r.blankN) + ')</button>' +
+      '<button class="btn" data-act="review">전체 해설 보기</button>' +
+      '<button class="btn ghost" data-act="start-fresh">새로 한 번 더</button>' +
+      '</div>';
+  }
+  function partAdvice(part, pct) {
+    var t = CFG.partAdvice[part] || '이 파트의 오답을 해설에서 확인하고, 같은 유형만 다시 풀어 보세요.';
+    return t + ' (현재 ' + Math.round(pct * 100) + '%)';
+  }
+  function partAction(part) {
+    if (/어휘/.test(part)) return 'goto-vocab';
+    if (/문법|어법/.test(part)) return 'goto-grammar';
+    return 'retry';
+  }
+  function partActionLabel(part) {
+    if (/어휘/.test(part)) return '어휘 카드 열기';
+    if (/문법|어법/.test(part)) return '문법 O/X 퀴즈';
+    return '틀린 문제 다시 풀기';
+  }
+
+  /* ---- review ---- */
+  function renderReview() {
+    var f = S.exam.filter || 'all', list = '', n = 0;
+    UNITS.forEach(function (u) {
+      u.items.forEach(function (it) {
+        var mine = S.exam.answers[it.no], ok = mine === it.answer;
+        if (f === 'wrong' && ok) return;
+        if (f === 'flag' && !S.exam.flags[it.no]) return;
+        if (f === 'ok' && !ok) return;
+        n++;
+        var badge = mine == null ? '<span class="badge grey">미응답</span>' : (ok ? '<span class="badge ok">정답</span>' : '<span class="badge bad">오답</span>');
+        list += '<details class="revcard"><summary>' +
+          '<span class="qno">' + it.no + '</span>' + badge +
+          '<span class="small" style="font-weight:700;color:var(--ink2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + fmt(it.stem || (u.label + ' · ' + u.kind_label)) + '</span>' +
+          '<span class="tiny muted">' + pts(it.points) + '</span></summary>' +
+          '<div class="revbody">' +
+          '<div class="myans">내 답 <b style="color:var(--ink)">' + (mine == null ? '없음' : CIRC[mine - 1]) + '</b> · 정답 <b style="color:var(--ok)">' + CIRC[it.answer - 1] + '</b>' + (it.marker_mode ? ' (' + LET[it.answer - 1] + ')' : '') + '</div>' +
+          (u.passage ? '<details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:700">지문 보기</summary><div class="qtext serif" style="margin-top:6px">' + paras(u.passage) + '</div></details>' : '') +
+          (it.text ? '<div class="qtext serif" style="margin-top:8px">' + paras(it.text) + '</div>' : '') +
+          '<div class="opts" style="margin-top:8px">' +
+          Array.prototype.map.call(it.options, function (_, idx) {
+            var i = idx + 1, cls = 'opt';
+            if (i === it.answer) cls += ' right'; else if (mine === i) cls += ' wrong'; else cls += ' dim';
+            return '<div class="' + cls + '"><span class="k">' + optLabel(it, i) + '</span><span class="v">' + fmt(optText(it, i)) + '</span></div>';
+          }).join('') + '</div>' + reviewBody(it, mine, u) + '</div></details>';
+      });
+    });
+    host.innerHTML =
+      '<div class="row wrapf" style="margin-bottom:10px"><button class="btn" data-act="to-result">← 리포트</button>' +
+      '<span class="spacer"></span><span class="small muted">' + n + '문항</span></div>' +
+      '<div class="row wrapf" style="margin-bottom:12px">' +
+      ['all', 'wrong', 'ok', 'flag'].map(function (k) {
+        var lbl = { all: '전체', wrong: '틀린·미응답', ok: '맞힌 것', flag: '찜한 것' }[k];
+        return '<button class="chip ' + (f === k ? 'on' : '') + '" data-filter="' + k + '">' + lbl + '</button>';
+      }).join('') + '</div>' + (list || '<div class="card pad muted small">해당하는 문항이 없습니다.</div>');
+  }
+
+  /* ---- retry ---- */
+  var RETRY = null;
+  function startRetry(highOnly) {
+    var qs = [];
+    for (var no = 1; no <= TOTAL; no++) {
+      var it = QMAP[no].it, mine = S.exam.answers[no];
+      if (mine === it.answer) continue;
+      if (highOnly && it.points < CFG.highPoint) continue;
+      qs.push(no);
+    }
+    if (!qs.length) { toast(highOnly ? '고배점 문항은 모두 맞혔습니다' : '틀린 문항이 없습니다. 완벽합니다!', 2400); return; }
+    RETRY = { qs: qs, i: 0, picked: null, ok: 0 };
+    renderRetry();
+  }
+  function renderRetry() {
+    var R = RETRY;
+    if (!R) { renderResult(); return; }
+    if (R.i >= R.qs.length) {
+      host.innerHTML = '<div class="card pad" style="max-width:540px;margin:20px auto;text-align:center">' +
+        '<div style="font-size:40px">🎯</div><h2 style="font-size:20px;margin:6px 0">오답 재풀이 완료</h2>' +
+        '<p class="muted small">' + R.qs.length + '문항 중 ' + R.ok + '문항 정답 (' + Math.round(R.ok / R.qs.length * 100) + '%)</p>' +
+        '<div class="row"><button class="btn primary" style="flex:1" data-act="to-result">리포트로</button><button class="btn" data-act="review">해설 보기</button></div></div>';
+      return;
+    }
+    var no = R.qs[R.i], q = QMAP[no], it = q.it, u = q.u, opts = '';
+    for (var i = 1; i <= it.options.length; i++) {
+      var cls = 'opt';
+      if (R.picked != null) {
+        if (i === it.answer) cls += ' right';
+        else if (i === R.picked) cls += ' wrong';
+        else cls += ' dim';
+      }
+      opts += '<button class="' + cls + '" data-retry="' + i + '"><span class="k">' + optLabel(it, i) + '</span><span class="v">' + fmt(optText(it, i)) + '</span></button>';
+    }
+    host.innerHTML =
+      '<div class="examhead" style="position:static;margin:0 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;backdrop-filter:none">' +
+      '<button class="btn sm" data-act="to-result">← 리포트</button><span class="small" style="font-weight:800">오답 재풀이</span>' +
+      '<span class="spacer"></span><span class="small muted">' + (R.i + 1) + ' / ' + R.qs.length + ' · 정답 ' + R.ok + '</span></div>' +
+      '<div class="qcard"><div class="qhead"><span class="qno">' + it.no + '</span><span class="pts">' + pts(it.points) + '</span><span class="chip">' + esc(u.kind_label) + '</span></div>' +
+      (it.stem ? '<div class="stem">' + fmt(it.stem) + '</div>' : '') +
+      (u.passage ? '<details style="margin:6px 0 8px"' + (R.picked == null ? ' open' : '') + '><summary class="small" style="cursor:pointer;font-weight:700">지문 ' + esc(u.label) + '</summary><div class="qtext serif" style="margin-top:6px;max-height:42vh;overflow:auto">' + paras(u.passage) + '</div></details>' : '') +
+      (it.text ? '<div class="qtext serif">' + paras(it.text) + '</div>' : '') +
+      '<div class="opts">' + opts + '</div>' +
+      (R.picked != null ? reviewBody(it, R.picked, u) : '') + '</div>' +
+      (R.picked != null ? '<div class="row" style="margin-top:12px"><button class="btn primary big" data-act="retry-next">' + (R.i + 1 === R.qs.length ? '결과 보기' : '다음 문항 →') + '</button></div>' : '');
+    window.scrollTo(0, 0);
+  }
+  function pickRetry(i) {
+    var R = RETRY; if (!R || R.picked != null) return;
+    var it = QMAP[R.qs[R.i]].it;
+    R.picked = i;
+    if (i === it.answer) R.ok++;
+    renderRetry();
+  }
+
+  /* ---------------- vocab ---------------- */
+  function vocabDeck() {
+    var st = S.vocab, all = DATA.vocab.map(function (v, i) { return { v: v, i: i }; }), arr = all;
+    if (st.mode === 'unsure') arr = all.filter(function (x) { return st.status[x.v[0]] === 'unsure'; });
+    else if (st.mode === 'new') arr = all.filter(function (x) { return !st.status[x.v[0]]; });
+    if (st.shuffled && st.seq) {
+      var pos = {}; st.seq.forEach(function (idx, k) { pos[idx] = k; });
+      arr = arr.slice().sort(function (a, b) {
+        var pa = pos[a.i] == null ? 1e9 : pos[a.i], pb = pos[b.i] == null ? 1e9 : pos[b.i];
+        return pa - pb;
+      });
+    }
+    return arr;
+  }
+  function renderVocab() {
+    var st = S.vocab, deck = vocabDeck(), known = 0, unsure = 0;
+    DATA.vocab.forEach(function (v) { var s = st.status[v[0]]; if (s === 'known') known++; else if (s === 'unsure') unsure++; });
+    if (st.idx >= deck.length) st.idx = Math.max(0, deck.length - 1);
+    var cur = deck[st.idx];
+    var listRows = DATA.vocab.map(function (v, i) {
+      var s = st.status[v[0]];
+      var badge = s === 'known' ? '<span class="st k">앎</span>' : s === 'unsure' ? '<span class="st u">헷갈</span>' : '<span class="st n">—</span>';
+      return '<div class="r" data-vgo="' + i + '"><b>' + esc(v[0]) + '</b><span class="m">' + esc(v[2]) + '</span>' + badge + '</div>';
+    }).join('');
+    $('#vocabRoot').innerHTML =
+      '<div class="vwrap"><div>' +
+      '<div class="card pad" style="padding:13px 14px">' +
+      '<div class="row wrapf"><span class="chip">어휘 ' + DATA.vocab.length + '</span>' +
+      '<span class="chip ok">앎 ' + known + '</span><span class="chip gold">헷갈림 ' + unsure + '</span>' +
+      '<span class="spacer"></span><button class="btn sm" data-act="vshuffle">' + (st.shuffled ? '⇄ 섞임' : '⇄ 섞기') + '</button></div>' +
+      '<div class="bar" style="margin-top:9px"><i style="width:' + Math.round((known + unsure) / DATA.vocab.length * 100) + '%"></i></div>' +
+      '<div class="row wrapf" style="margin-top:9px">' +
+      [['all', '전체'], ['unsure', '헷갈려요만'], ['new', '안 본 것만']].map(function (m) {
+        return '<button class="chip ' + (st.mode === m[0] ? 'on' : '') + '" data-vmode="' + m[0] + '">' + m[1] + '</button>';
+      }).join('') + '</div></div>' +
+      '<div style="margin-top:12px" id="vcardWrap">' + (cur ? vocabCard(cur) : '<div class="card pad muted">이 필터에 해당하는 단어가 없습니다.</div>') + '</div>' +
+      (cur ? '<div class="vbtns" style="margin-top:10px"><button class="btn bad" data-act="vmark" data-s="unsure">헷갈려요</button><button class="btn ok" data-act="vmark" data-s="known">알겠어요</button></div>' : '') +
+      '<div class="vnav" style="margin-top:10px"><button class="btn" data-act="vprev"' + (st.idx === 0 ? ' disabled' : '') + '>← 이전</button>' +
+      '<span class="vcount">' + (deck.length ? (st.idx + 1) + ' / ' + deck.length : '0 / 0') + '</span>' +
+      '<button class="btn" data-act="vnext"' + (st.idx >= deck.length - 1 ? ' disabled' : '') + '>다음 →</button></div>' +
+      '<div class="tiny muted" style="margin-top:8px;text-align:center">카드를 탭하면 뒤집힙니다 · 좌우로 밀어 넘기기 · 키보드 ← → 이동, Space 뒤집기, 1 헷갈려요, 2 알겠어요</div>' +
+      '</div><div><div class="sec-h" style="margin-top:0"><h2 style="font-size:15px">45개 목록</h2></div>' +
+      '<div class="vlist">' + listRows + '</div>' +
+      '<div class="note small" style="margin-top:10px"><span class="t">외우는 법</span>연상 장면을 소리 내어 한 번 읽고, 뜻을 가린 채 영단어만 보고 뜻이 1초 안에 떠오르면 ‘알겠어요’. 망설이면 ‘헷갈려요’로 남겨 두고, 헷갈려요만 필터로 다시 돌립니다.</div></div></div>';
+  }
+  function vocabCard(cur) {
+    var w = cur.v, st = S.vocab.status[w[0]];
+    var syn = String(w[6] || '').split(',').map(function (s) { return '<span>' + esc(s.trim()) + '</span>'; }).join('');
+    return '<div class="flip' + (S.vocab.flipped ? ' flipped' : '') + '" id="flip" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' +
+      '<div class="inner"><div class="face front">' +
+      '<div class="row"><span class="pos">' + esc(w[1]) + '</span><span class="spacer"></span><span class="tiny muted">탭하여 뜻 보기</span></div>' +
+      '<div style="flex:1;display:grid;place-items:center;text-align:center;padding:6px 0">' +
+      '<div class="word">' + esc(w[0]) + '</div>' +
+      (st ? '<div class="tiny" style="margin-top:9px;color:' + (st === 'known' ? 'var(--ok)' : 'var(--flag)') + ';font-weight:800">' + (st === 'known' ? '✓ 아는 단어' : '⚑ 헷갈리는 단어') + '</div>' : '') +
+      '</div></div>' +
+      '<div class="face back">' +
+      '<div class="row"><span class="pos">' + esc(w[1]) + '</span><span class="spacer"></span><span class="tiny muted">' + esc(w[0]) + '</span></div>' +
+      '<div class="mean" style="margin-top:8px">' + esc(w[2]) + '</div>' +
+      '<div class="vlbl">연상 장면</div><div class="mnemo">' + esc(w[3]) + '</div>' +
+      '<div class="vlbl">동의어</div><div class="syn">' + syn + '</div>' +
+      '<div class="vlbl">예문</div><div class="exs"><div class="en">' + esc(w[4]) + '</div><div class="ko">' + esc(w[5]) + '</div></div>' +
+      '<div style="flex:1"></div></div></div></div>';
+  }
+  function vMove(d) {
+    var deck = vocabDeck(), ni = S.vocab.idx + d;
+    if (ni < 0 || ni >= deck.length) return;
+    S.vocab.idx = ni; S.vocab.flipped = false; save(); renderVocab();
+  }
+  function vMark(s) {
+    var deck = vocabDeck(), cur = deck[S.vocab.idx];
+    if (!cur) return;
+    if (S.vocab.status[cur.v[0]] === s) delete S.vocab.status[cur.v[0]];
+    else S.vocab.status[cur.v[0]] = s;
+    save();
+    if (S.vocab.mode !== 'all') { S.vocab.flipped = false; renderVocab(); return; }
+    S.vocab.idx = Math.min(S.vocab.idx + 1, deck.length - 1);
+    S.vocab.flipped = false; renderVocab();
+  }
+  function vShuffle() {
+    var st = S.vocab;
+    st.shuffled = !st.shuffled;
+    if (st.shuffled) {
+      var idx = DATA.vocab.map(function (_, i) { return i; });
+      for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+      st.seq = idx; st.idx = 0;
+    } else { st.seq = null; st.idx = 0; }
+    save(); renderVocab();
+  }
+
+  /* ---------------- grammar ---------------- */
+  var GQ = null;
+  function grammarAcc() {
+    var t = 0, ok = 0;
+    for (var k in S.grammar.res) { t++; if (S.grammar.res[k]) ok++; }
+    return { t: t, ok: ok };
+  }
+  function renderGrammar() {
+    if (GQ) { renderGQuiz(); return; }
+    var acc = grammarAcc(), root = $('#grammarRoot');
+    var cards = DATA.grammar.map(function (g, gi) {
+      var lis = g[1].map(function (p) { return '<li>' + fmt(p.trim()) + '</li>'; }).join('');
+      var oxs = g[2].map(function (e) {
+        return '<div class="ox ' + (e[0] === 'O' ? 'o' : 'x') + '"><span class="t">' + e[0] + '</span><span class="s">' + esc(e[1]) + '</span></div>';
+      }).join('');
+      return '<div class="gcard"><h4><span class="n">' + pad2(gi + 1) + '</span>' + esc(g[0]) + '</h4><ul>' + lis + '</ul><div class="oxs">' + oxs + '</div></div>';
+    }).join('');
+    root.innerHTML =
+      '<div class="gtop"><span class="chip">' + DATA.grammar.length + '포인트</span><span class="chip">O/X ' + gCountSent() + '문장</span>' +
+      (acc.t ? '<span class="chip ok">푼 문항 ' + acc.t + ' · 정답률 ' + Math.round(acc.ok / acc.t * 100) + '%</span>' : '') +
+      '<span class="spacer"></span><button class="btn primary" data-act="gquiz">O/X 퀴즈 시작</button>' +
+      (acc.t ? '<button class="btn ghost sm" data-act="greset">기록 지우기</button>' : '') + '</div>' +
+      '<div class="note small" style="margin-bottom:12px"><span class="t">' + esc(CFG.grammarTipTitle) + '</span>' + fmt(CFG.grammarTip) + '</div>' +
+      '<div class="gcards">' + cards + '</div>';
+  }
+  function startGQuiz() {
+    var qs = [];
+    DATA.grammar.forEach(function (g, i) { g[2].forEach(function (e, j) { qs.push({ g: i, j: j, ans: e[0], s: e[1] }); }); });
+    for (var i = qs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = qs[i]; qs[i] = qs[j]; qs[j] = t; }
+    GQ = { qs: qs, i: 0, picked: null, ok: 0 };
+    renderGQuiz();
+  }
+  function renderGQuiz() {
+    var q = GQ.qs[GQ.i];
+    if (!q) {
+      $('#grammarRoot').innerHTML = '<div class="card pad" style="max-width:540px;margin:20px auto;text-align:center">' +
+        '<div style="font-size:40px">✅</div><h2 style="font-size:20px;margin:6px 0">O/X 퀴즈 완료</h2>' +
+        '<p class="muted small">' + GQ.qs.length + '문항 중 ' + GQ.ok + '문항 정답 (' + Math.round(GQ.ok / GQ.qs.length * 100) + '%)</p>' +
+        '<button class="btn primary big" data-act="gquiz">다시 풀기</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="gcards">포인트 카드로</button></div>';
+      return;
+    }
+    var g = DATA.grammar[q.g], revealed = GQ.picked != null, right = GQ.picked === q.ans;
+    $('#grammarRoot').innerHTML =
+      '<div class="gtop"><button class="btn sm" data-act="gcards">← 포인트 카드</button><span class="small" style="font-weight:800">O/X 퀴즈</span>' +
+      '<span class="spacer"></span><span class="small muted">' + (GQ.i + 1) + ' / ' + GQ.qs.length + ' · 정답 ' + GQ.ok + '</span></div>' +
+      '<div class="bar" style="margin-bottom:12px"><i style="width:' + Math.round(GQ.i / GQ.qs.length * 100) + '%"></i></div>' +
+      '<div class="quizbox"><div class="tiny muted" style="font-weight:800">' + esc(g[0]) + '</div>' +
+      '<div class="qsent">' + esc(q.s) + '</div>' +
+      '<div class="oxbtn"><button class="o ' + (revealed ? (q.ans === 'O' ? 'right' : 'wrong') : '') + '" data-ox="O"' + (revealed ? ' disabled' : '') + '>O</button>' +
+      '<button class="x ' + (revealed ? (q.ans === 'X' ? 'right' : 'wrong') : '') + '" data-ox="X"' + (revealed ? ' disabled' : '') + '>X</button></div>' +
+      (revealed ? '<div class="exbox ' + (right ? 'key' : 'trap') + '" style="margin-top:12px"><div class="lab">' + (right ? '정답' : '정답은 ' + q.ans) + '</div><ul style="margin:0;padding-left:1.1em;font-size:13.5px;line-height:1.7">' +
+        g[1].map(function (p) { return '<li>' + fmt(p.trim()) + '</li>'; }).join('') + '</ul></div>' +
+        '<button class="btn primary big" style="margin-top:12px" data-act="gnext">' + (GQ.i + 1 === GQ.qs.length ? '결과 보기' : '다음 →') + '</button>' : '') + '</div>';
+  }
+  function pickOX(v) {
+    if (!GQ || GQ.picked != null) return;
+    var q = GQ.qs[GQ.i];
+    GQ.picked = v;
+    if (v === q.ans) GQ.ok++;
+    S.grammar.res['g' + q.g + 's' + q.j] = (v === q.ans);
+    save(); renderGQuiz();
+  }
+
+  /* ---------------- backup ---------------- */
+  function exportJSON() {
+    var data = { app: CFG.id, appName: CFG.school + ' 편입영어 실전', version: 1, savedAt: new Date().toISOString(), state: S };
+    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    var d = new Date();
+    a.download = CFG.school + '_진도백업_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    toast('백업 파일을 내려받았습니다');
+  }
+  function importJSON(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var o = JSON.parse(fr.result);
+        if (!o || !o.state) throw new Error('format');
+        if (o.app && o.app !== CFG.id) { toast('다른 학교 앱의 백업입니다', 2600); return; }
+        if (!confirm('이 기기의 진도를 백업 파일 내용으로 바꿉니다. 계속할까요?')) return;
+        S = mergeState(defState(), o.state);
+        save(); showTab('home'); toast('복원했습니다');
+      } catch (e) { toast('파일을 읽을 수 없습니다 (JSON 확인)', 2600); }
+    };
+    fr.readAsText(file);
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-tab],[data-goto],[data-act],[data-jump],[data-vmode],[data-vgo],[data-ox],[data-retry],[data-filter],[data-retry-high]');
+    if (!t) return;
+    var tab = t.getAttribute('data-tab'); if (tab) { showTab(tab); return; }
+    var goto = t.getAttribute('data-goto'); if (goto) { showTab(goto); return; }
+    var jump = t.getAttribute('data-jump');
+    if (jump) { closeModal(); jumpTo(+jump); return; }
+    var filter = t.getAttribute('data-filter'); if (filter) { S.exam.filter = filter; renderReview(); return; }
+    var vmode = t.getAttribute('data-vmode'); if (vmode) { S.vocab.mode = vmode; S.vocab.idx = 0; S.vocab.flipped = false; save(); renderVocab(); return; }
+    var vgo = t.getAttribute('data-vgo');
+    if (vgo != null) { S.vocab.mode = 'all'; S.vocab.shuffled = false; S.vocab.seq = null; S.vocab.idx = +vgo; S.vocab.flipped = false; save(); renderVocab(); return; }
+    var ox = t.getAttribute('data-ox'); if (ox) { pickOX(ox); return; }
+    var rt = t.getAttribute('data-retry'); if (rt) { pickRetry(+rt); return; }
+    var act = t.getAttribute('data-act');
+    if (!act) return;
+    switch (act) {
+      case 'fs-cycle': cycleFs(); break;
+      case 'start': startExam(); break;
+      case 'start-fresh':
+        if (S.exam.status !== 'idle' && !confirm('지금까지의 답안과 결과를 지우고 처음부터 시작할까요?')) return;
+        startExam(); break;
+      case 'resume': resumeExam(); break;
+      case 'pause': pauseExam(); break;
+      case 'go-home': showTab('home'); break;
+      case 'submit': confirmSubmit(); break;
+      case 'do-submit': closeModal(); submitExam(false); break;
+      case 'close-modal': closeModal(); break;
+      case 'next': goUnit(S.exam.unit + 1); break;
+      case 'prev': goUnit(S.exam.unit - 1); break;
+      case 'omr': openOMR(S.exam.status === 'done'); break;
+      case 'flag': {
+        var qn = +t.getAttribute('data-q');
+        if (S.exam.flags[qn]) delete S.exam.flags[qn]; else S.exam.flags[qn] = true;
+        save(); paintChips();
+        t.textContent = S.exam.flags[qn] ? '★ 찜' : '☆ 찜';
+        t.setAttribute('aria-pressed', String(!!S.exam.flags[qn]));
+        break;
+      }
+      case 'review': S.exam.filter = 'all'; renderReview(); break;
+      case 'to-result': renderResult(); break;
+      case 'retry': startRetry(false); break;
+      case 'retry-high': startRetry(true); break;
+      case 'retry-next': RETRY.i++; RETRY.picked = null; renderRetry(); break;
+      case 'goto-vocab': S.vocab.mode = 'unsure'; S.vocab.idx = 0; S.vocab.flipped = false; save(); showTab('vocab'); break;
+      case 'goto-grammar': GQ = null; showTab('grammar'); break;
+      case 'flip': S.vocab.flipped = !S.vocab.flipped; save(); { var f = $('#flip'); if (f) f.classList.toggle('flipped', S.vocab.flipped); } break;
+      case 'vprev': vMove(-1); break;
+      case 'vnext': vMove(1); break;
+      case 'vmark': vMark(t.getAttribute('data-s')); break;
+      case 'vshuffle': vShuffle(); break;
+      case 'gquiz': startGQuiz(); break;
+      case 'gcards': GQ = null; renderGrammar(); break;
+      case 'gnext': GQ.i++; GQ.picked = null; renderGQuiz(); break;
+      case 'greset': if (confirm('O/X 기록을 지울까요?')) { S.grammar.res = {}; save(); renderGrammar(); } break;
+      case 'export': exportJSON(); break;
+      case 'import': $('#impFile').click(); break;
+      case 'reset':
+        if (confirm('모든 진도(답안·어휘 상태·O/X 기록)를 지웁니다. 되돌릴 수 없습니다.')) { S = defState(); save(); showTab('home'); toast('초기화했습니다'); }
+        break;
+    }
+  });
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.opt[data-q]');
+    if (!b || b.disabled) return;
+    answer(+b.getAttribute('data-q'), +b.getAttribute('data-o'));
+  });
+
+  document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'impFile' && ev.target.files && ev.target.files[0]) {
+      importJSON(ev.target.files[0]); ev.target.value = '';
+    }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.target && /input|textarea|select/i.test(ev.target.tagName)) return;
+    if (S.ui.tab === 'vocab' && !GQ) {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); vMove(1); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); vMove(-1); }
+      else if (ev.key === ' ') { ev.preventDefault(); S.vocab.flipped = !S.vocab.flipped; save(); var f = $('#flip'); if (f) f.classList.toggle('flipped', S.vocab.flipped); }
+      else if (ev.key === '1') vMark('unsure');
+      else if (ev.key === '2') vMark('known');
+      return;
+    }
+    if (S.ui.tab === 'exam' && S.exam.status === 'running') {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); goUnit(S.exam.unit + 1); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); goUnit(S.exam.unit - 1); }
+      else if (/^[1-5]$/.test(ev.key)) {
+        var u = UNITS[S.exam.unit];
+        var target = u.items.find(function (it) { return S.exam.answers[it.no] == null; }) || u.items[0];
+        var n = +ev.key;
+        if (n <= target.options.length) { ev.preventDefault(); answer(target.no, n); }
+      }
+    }
+  });
+
+  // swipe on vocab card
+  var tx = 0, ty = 0, touched = false;
+  document.addEventListener('touchstart', function (ev) {
+    var f = ev.target.closest && ev.target.closest('#flip');
+    if (!f) return;
+    touched = true; tx = ev.touches[0].clientX; ty = ev.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (ev) {
+    if (!touched) return;
+    var f = ev.target.closest && ev.target.closest('#flip');
+    if (!f) { touched = false; return; }
+    var dx = ev.changedTouches[0].clientX - tx, dy = ev.changedTouches[0].clientY - ty;
+    touched = false;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) vMove(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { S.vocab.flipped = !S.vocab.flipped; save(); f.classList.toggle('flipped', S.vocab.flipped); }
+  }, { passive: true });
+
+  /* ---------------- init ---------------- */
+  function init() {
+    applyFs();
+    if (S.exam.status === 'running') {
+      if (S.exam.endAt) S.exam.remaining = Math.max(0, S.exam.endAt - Date.now());
+      else S.exam.endAt = Date.now() + S.exam.remaining;
+      if (S.exam.remaining <= 0) submitExam(true);
+    }
+    $$('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    });
+    showTab(S.ui && S.ui.tab ? S.ui.tab : 'home');
+    if (S.exam.status === 'running') startTick();
+    window.addEventListener('beforeunload', function () {
+      if (S.exam.status === 'running') {
+        flushUnit();
+        S.exam.remaining = Math.max(0, (S.exam.endAt || Date.now()) - Date.now());
+        store(JSON.stringify(S));
+      }
+    });
+    if (!read()) toast('답안·진도가 이 브라우저에 자동 저장됩니다', 2400);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<script>if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
