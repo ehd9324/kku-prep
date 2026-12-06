@@ -1546,6 +1546,17 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     if (st.result && st.result.elapsed) total = Math.max(total, st.result.elapsed);
     return { total: total, units: n };
   }
+  function anOverallPct() {
+    var all = anItems();
+    if (!all.length) return 0;
+    return all.filter(function (x) { return x.ok; }).length / all.length * 100;
+  }
+  function anSummaryLine() {
+    var all = anItems();
+    if (!all.length) return '채점하면 유형별 정답률·연쇄 오답·시간 분석';
+    var w = anWorstPart(all);
+    return all.length + '문항 분석 · 최약 ' + (w ? AN_SHORT[w.k] + ' ' + anPct(w.v.pct) : '표본 부족');
+  }
   function renderAnalysis() {
     var host = $('#anRoot'); if (!host) return;
     var all = anItems();
@@ -1779,6 +1790,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
         gtotal ? (gok / gtotal) * 100 : 0, '퀴즈 시작', 'grammar') +
       tile('🔥', '통합 오답 복습장', nbSummary(), nbPct(), '복습장 열기', 'nb') +
       tile('⚡', '5문제 미니 드릴', drillSummary(), drillPct(), '드릴 시작', 'drill') +
+      tile('🎯', '약점 정밀 분석', anSummaryLine(), anOverallPct(), '분석 보기', 'analysis') +
       tile('🧭', '유형 해부 · 꿀팁 · 전략', CFG.stgShort, 0, '전략 보기', 'strategy') +
       '</div>' +
       examPickHTML() +
