@@ -1,4 +1,4 @@
-const CACHE='kku-prep-y2027a2';
+const CACHE='kku-prep-y2027a3';
 const ASSETS=['./','./index.html','./manifest.json','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-180.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
@@ -7,6 +7,14 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET') return;
   const u=new URL(req.url);
   if(u.origin!==location.origin) return;
+  // 화면(HTML)은 네트워크 우선 — 새 배포가 있으면 첫 로드에 바로 최신 화면. 오프라인이면 캐시로.
+  if(req.mode==='navigate'){
+    e.respondWith(fetch(req).then(res=>{
+      if(res&&res.status===200&&res.type==='basic'){const cl=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',cl));}
+      return res;
+    }).catch(()=>caches.match('./index.html',{ignoreSearch:true}).then(h=>h||caches.match('./'))));
+    return;
+  }
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
     const net=fetch(req).then(res=>{
       if(res&&res.status===200&&res.type==='basic'){const cl=res.clone();caches.open(CACHE).then(c=>c.put(req,cl));}
