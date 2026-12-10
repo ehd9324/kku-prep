@@ -2564,7 +2564,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       '<div class="examhead" style="position:static;margin:0 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;backdrop-filter:none">' +
       '<button class="btn sm" data-act="to-result">← 리포트</button><span class="small" style="font-weight:800">오답 재풀이</span>' +
       '<span class="spacer"></span><span class="small muted">' + (R.i + 1) + ' / ' + R.qs.length + ' · 정답 ' + R.ok + '</span></div>' +
-      '<div class="qcard"><div class="qhead"><span class="qno">' + it.no + '</span><span class="pts">' + pts(it.points) + '</span><span class="chip">' + esc(u.kind_label) + '</span></div>' +
+      '<div class="qcard" data-ink="rt-' + S.examNo + '-' + it.no + '"><div class="qhead"><span class="qno">' + it.no + '</span><span class="pts">' + pts(it.points) + '</span><span class="chip">' + esc(u.kind_label) + '</span></div>' +
       (it.stem ? '<div class="stem">' + fmt(it.stem) + '</div>' : '') +
       (u.passage ? '<details style="margin:6px 0 8px"' + (R.picked == null ? ' open' : '') + '><summary class="small" style="cursor:pointer;font-weight:700">지문 ' + esc(u.label) + '</summary><div class="qtext serif" style="margin-top:6px;max-height:42vh;overflow:auto">' + paras(u.passage) + '</div></details>' : '') +
       (it.text ? '<div class="qtext serif">' + paras(it.text) + '</div>' : '') +
@@ -2728,7 +2728,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       '<div class="examhead" style="position:static;margin:0 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;backdrop-filter:none">' +
       '<button class="btn sm" data-act="nb-quit">← 복습장</button><span class="small" style="font-weight:800">오답 복습</span>' +
       '<span class="spacer"></span><span class="small muted">' + (NBQ.i + 1) + ' / ' + NBQ.qs.length + ' · 정답 ' + NBQ.ok + '</span></div>' +
-      '<div class="qcard"><div class="qhead"><span class="qno">' + it.no + '</span><span class="pts">' + pts(it.points) + '</span>' +
+      '<div class="qcard" data-ink="nr-' + q.ex.no + '-' + it.no + '"><div class="qhead"><span class="qno">' + it.no + '</span><span class="pts">' + pts(it.points) + '</span>' +
       '<span class="chip">' + esc(q.ex.name) + '</span><span class="chip">' + esc(u.kind_label) + '</span></div>' +
       (it.stem ? '<div class="stem">' + fmt(it.stem) + '</div>' : '') +
       (u.passage ? '<details style="margin:6px 0 8px"' + (NBQ.picked == null ? ' open' : '') + '><summary class="small" style="cursor:pointer;font-weight:700">지문 ' + esc(u.label) + '</summary><div class="qtext serif" style="margin-top:6px;max-height:42vh;overflow:auto">' + paras(u.passage) + '</div></details>' : '') +
