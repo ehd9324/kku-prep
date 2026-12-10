@@ -1785,10 +1785,12 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       if (s && s.result) { doneN++; lastDone = { e: e, s: s }; }
     });
     var running = EXAMS.filter(function (e) { var s = S.exams[String(e.no)]; return s && (s.status === 'running' || s.status === 'paused'); })[0];
+    var runningS = running ? S.exams[String(running.no)] : null;
+    var runningOver = runningS && runningS.remaining < 0 ? '초과 ' + overMmss(-runningS.remaining) + ' · ' : '';
     var mockN = EXAMS.filter(function (e) { return examKind(e) === 'mock'; }).length;
     var realN = EXAM_N - mockN;
     var examLine = EXAM_N > 1
-      ? (running ? esc(running.name) + ' 진행 중 · ' + doneN + '/' + EXAM_N + '회 채점'
+      ? (running ? esc(running.name) + ' 진행 중 · ' + runningOver + doneN + '/' + EXAM_N + '회 채점'
         : doneN ? doneN + '/' + EXAM_N + '회 채점 · 최근 ' + esc(lastDone.e.name) + ' ' + (Math.round(lastDone.s.result.score * 10) / 10) + '점'
           : '동형 ' + mockN + '회 · 실제 기출 ' + realN + '개년 · 아직 미응시')
       : ex.status === 'running' ? '진행 중 · ' + (ex.remaining < 0 ? '초과 ' + overMmss(-ex.remaining) : '남은 시간 ' + mmss(ex.remaining))
