@@ -3788,7 +3788,11 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     var tg = inkTargets(), bar = inkBar();
     if (!tg.length) { if (bar.parentNode) bar.parentNode.removeChild(bar); return; }
     var first = tg[0];
-    if (bar.parentNode !== first.parentNode || bar.nextElementSibling !== first) first.parentNode.insertBefore(bar, first);
+    /* 복습 카드(.revcard)는 overflow:hidden이라 그 안에서는 sticky가 카드 기준으로 걸립니다.
+       그래서 카드 안쪽 본문에 도구 막대를 넣지 않고, 카드 바로 앞(목록 영역)에 두어 화면 위쪽에 붙게 합니다. */
+    var card = first.closest ? first.closest('.revcard') : null;
+    var barHost = card ? card.parentNode : first.parentNode, barRef = card || first;
+    if (bar.parentNode !== barHost || bar.nextElementSibling !== barRef) barHost.insertBefore(bar, barRef);
     bar.classList.toggle('on', INK.on);
     [].forEach.call(bar.querySelectorAll('[data-ink-t]'), function (b) {
       var k = b.getAttribute('data-ink-t');
