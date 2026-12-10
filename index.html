@@ -3580,7 +3580,10 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   function inkToolId() { return INK_TOOLS[INK.tool] ? INK.tool : 'pen'; }
   function inkTargets() {
     return [].slice.call(document.querySelectorAll('[data-ink]')).filter(function (el) {
-      return el.getClientRects().length > 0;
+      if (!el.getClientRects().length) return false;
+      /* 닫힌 <details>(오답 복습 카드) 안의 본문은 크롬이 레이아웃만 잡아 두므로, 펼친 카드만 대상으로 삼습니다. */
+      var d = el.closest ? el.closest('details') : null;
+      return !d || d.open;
     });
   }
   function inkList(el) { var k = el.getAttribute('data-ink'); return INK.strokes[k] || (INK.strokes[k] = []); }
