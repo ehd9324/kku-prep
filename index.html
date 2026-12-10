@@ -2915,6 +2915,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       '<span class="tiny muted" style="white-space:nowrap">정답 ' + CIRC[it.answer - 1] + ' · ' + pts(it.points) + '</span></summary>' +
       '<div class="revbody" data-ink="nb-' + x.ex.no + '-' + it.no + '">' +
       ansBarHTML(it, mine) +
+      (it.stem && it.stem !== x.u.instr ? '<div class="stem" style="margin-top:8px">' + fmt(it.stem) + '</div>' : '') +
       (rbadge ? '<div style="margin-top:7px">' + rbadge + '</div>' : '') +
       (x.u.passage ? '<details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:700">지문 보기</summary><div class="qtext serif" style="margin-top:6px">' + paras(x.u.passage) + '</div></details>' : '') +
       (it.text ? '<div class="qtext serif" style="margin-top:8px">' + paras(it.text) + '</div>' : '') +
