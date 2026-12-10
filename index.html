@@ -2120,7 +2120,12 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   var SIGRE = /\b(not only|not merely|far from|rather than|even if|in spite of|nevertheless|conversely|however|although|though|despite|instead|but|yet)\b/gi;
   function clueEN(s) {
     var t = String(s == null ? '' : s).replace(/^["“”'\s]+|["“”'\s]+$/g, '');
-    t = esc(t).replace(SIGRE, function (m) { return '<b class="sig">' + m + '</b>'; });
+    t = esc(t);
+    /* 원문 표기 기호 정리 — {{밑줄}}·[밑줄]은 밑줄로, (A)~(E)는 표식으로 */
+    t = t.replace(/\{\{([^}]{1,600})\}\}/g, '<u class="u">$1</u>')
+      .replace(/\[([^\]\n]{1,80})\]/g, '<u class="u">$1</u>')
+      .replace(/\(([A-E])\)/g, '<i class="mk">($1)</i>');
+    t = t.replace(SIGRE, function (m) { return '<b class="sig">' + m + '</b>'; });
     return '“' + t + '”';
   }
   function cluesHTML(it) {
