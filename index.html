@@ -204,6 +204,7 @@ table.tbl.compact th,table.tbl.compact td{padding-left:4px; padding-right:4px}
 @media(max-width:520px){
   .clock b{font-size:22px}
   .clock .meta{display:none}
+  .clock.over .meta{display:inline}   /* 시간 초과: 좁은 화면에서도 '초과' 표시 */
   .examhead{gap:7px; padding:8px 12px}
   .examhead .btn.sm{padding:7px 10px; font-size:12.5px}
   .examhead .chip{padding:4px 9px; font-size:12px}
@@ -213,6 +214,8 @@ table.tbl.compact th,table.tbl.compact td{padding-left:4px; padding-right:4px}
 .clock.free b{color:var(--accent)}
 .clock.free .meta{display:inline}   /* 무제한 드릴: 좁은 화면에서도 '경과' 표시 */
 .clock.crit b{color:var(--bad); animation:pulse 1.1s infinite}
+.clock.over b{color:var(--bad); animation:none; letter-spacing:0}
+.clock.over .meta{color:var(--bad); font-weight:800}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .meta{font-size:11.5px; color:var(--muted); line-height:1.35}
 .meta b{color:var(--ink2)}
@@ -1172,6 +1175,12 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     var s = Math.round(ms / 1000);
     return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
   }
+  /* 초과 시간: +00:01 … (1시간을 넘으면 +1:05:12) */
+  function overMmss(ms) {
+    ms = Math.max(0, ms);
+    var s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return '+' + (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s % 60);
+  }
   function hhmm(ms) {
     var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600);
     var m = Math.floor((s % 3600) / 60);
@@ -1782,8 +1791,8 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       ? (running ? esc(running.name) + ' 진행 중 · ' + doneN + '/' + EXAM_N + '회 채점'
         : doneN ? doneN + '/' + EXAM_N + '회 채점 · 최근 ' + esc(lastDone.e.name) + ' ' + (Math.round(lastDone.s.result.score * 10) / 10) + '점'
           : '동형 ' + mockN + '회 · 실제 기출 ' + realN + '개년 · 아직 미응시')
-      : ex.status === 'running' ? '진행 중 · 남은 시간 ' + mmss(ex.remaining)
-        : ex.status === 'paused' ? '⏸ 일시정지 · 남은 시간 ' + mmss(ex.remaining)
+      : ex.status === 'running' ? '진행 중 · ' + (ex.remaining < 0 ? '초과 ' + overMmss(-ex.remaining) : '남은 시간 ' + mmss(ex.remaining))
+        : ex.status === 'paused' ? '⏸ 일시정지 · ' + (ex.remaining < 0 ? '초과 ' + overMmss(-ex.remaining) : '남은 시간 ' + mmss(ex.remaining))
           : res ? '최근 ' + (Math.round(res.score * 10) / 10) + '점 · ' + kdate(ex.submittedAt) : '아직 응시하지 않았습니다';
     $('#homeRoot').innerHTML =
       '<div class="hero">' +
@@ -1912,9 +1921,10 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
 
   /* ---------------- exam core ---------------- */
   var host = null;
-  var tickId = null, warn5 = false, warn1 = false, unitEnter = 0;
+  var tickId = null, warn5 = false, warn1 = false, unitEnter = 0, overTold = false;
 
-  function examElapsed() { return Math.max(0, Math.min(CFG.minutes * 60000, CFG.minutes * 60000 - S.exam.remaining)); }
+  /* 소요 시간은 60분에서 자르지 않는다 — 초과 응시하면 실제 총 시간(예: 65분 12초)이 기록된다 */
+  function examElapsed() { return Math.max(0, CFG.minutes * 60000 - S.exam.remaining); }
   function answeredN() { return Object.keys(S.exam.answers).length; }
 
   function startExam() {
@@ -1922,7 +1932,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     S.exam.status = 'running';
     S.exam.startedAt = Date.now();
     S.exam.endAt = Date.now() + S.exam.remaining;
-    warn5 = warn1 = false;
+    warn5 = warn1 = false; overTold = false;
     save(); showTab('exam');
     startTick(); unitEnter = Date.now();
   }
@@ -1935,7 +1945,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   }
   function pauseExam() {
     flushUnit();
-    S.exam.remaining = Math.max(0, (S.exam.endAt || Date.now()) - Date.now());
+    S.exam.remaining = (S.exam.endAt || Date.now()) - Date.now(); /* 초과 중이면 음수 그대로 보관 */
     S.exam.status = 'paused'; S.exam.endAt = null;
     stopTick(); save(); renderExam();
   }
@@ -1944,9 +1954,12 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   function tick() {
     if (S.exam.status !== 'running') return;
     var left = S.exam.endAt - Date.now();
-    S.exam.remaining = Math.max(0, left);
+    S.exam.remaining = left; /* 0에서 멈추지 않고 음수로 내려가며 초과 시간을 센다 */
     paintTimer();
-    if (left <= 0) { stopTick(); submitExam(true); return; }
+    if (left <= 0) {
+      if (!overTold) { overTold = true; toast('시험 시간이 끝났습니다 · 초과 시간이 흐르는 동안 계속 풀 수 있습니다', 3600); }
+      return;
+    }
     if (left <= 60000 && !warn1) { warn1 = true; toast('1분 남았습니다', 2600); }
     else if (left <= 300000 && !warn5) { warn5 = true; toast('5분 남았습니다', 2400); }
   }
@@ -1976,12 +1989,15 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   }
   function paintTimer() {
     var t = $('#clockT'); if (!t) return;
-    t.textContent = mmss(S.exam.remaining);
+    var over = S.exam.remaining < 0;
+    var txt = over ? overMmss(-S.exam.remaining) : mmss(S.exam.remaining);
+    if (t.textContent !== txt) t.textContent = txt;
     var c = t.parentNode;
-    c.classList.toggle('low', S.exam.remaining <= 300000 && S.exam.remaining > 60000);
+    c.classList.toggle('low', !over && S.exam.remaining <= 300000 && S.exam.remaining > 60000);
     c.classList.toggle('crit', S.exam.remaining <= 60000);
+    c.classList.toggle('over', over);
     var m = $('#clockM');
-    if (m) m.innerHTML = '남음 · 경과 ' + mmss(examElapsed());
+    if (m) m.innerHTML = (over ? '초과' : '남음') + ' · 경과 ' + mmss(examElapsed());
     paintPace();
   }
   function flushUnit() {
@@ -2022,7 +2038,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       '<div><b>100점</b><span>차등 배점</span></div>' +
       '</div>' +
       '<div class="note" style="margin-top:12px"><span class="t">시작 전에</span>' +
-      '시작하면 타이머가 흐릅니다(일시정지 가능). 답을 고를 때마다 자동 저장되므로 앱을 닫아도 이어서 풀 수 있습니다. 제출하면 배점대로 즉시 채점되고, 합격 가능성 진단과 전 문항 해설이 열립니다.</div>' +
+      '시작하면 타이머가 흐릅니다(일시정지 가능). 시간이 다 되어도 자동으로 제출되지 않고, 초과 시간이 +00:01처럼 올라가는 동안 계속 풀 수 있습니다. 답을 고를 때마다 자동 저장되므로 앱을 닫아도 이어서 풀 수 있습니다. 제출하면 배점대로 즉시 채점되고, 합격 가능성 진단과 전 문항 해설이 열립니다.</div>' +
       '<div style="margin-top:12px">' +
       (S.exam.remaining < CFG.minutes * 60000 && answeredN() > 0
         ? '<button class="btn primary big" data-act="resume">이어서 풀기 · ' + answeredN() + '문항 응답됨</button>' +
@@ -2044,7 +2060,11 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
       '<div class="card pad" style="max-width:540px;margin:24px auto;text-align:center">' +
       '<div style="font-size:40px">⏸</div>' +
       '<h2 style="font-size:20px;margin:6px 0">일시정지</h2>' +
-      '<p class="muted" style="font-size:13.5px">남은 시간 <b style="color:var(--ink)">' + mmss(S.exam.remaining) + '</b> · 응답 ' + answeredN() + '/' + TOTAL + '문항<br>재개하면 남은 시간부터 다시 흐릅니다.</p>' +
+      '<p class="muted" style="font-size:13.5px">' + (S.exam.remaining < 0
+        ? '초과 시간 <b style="color:var(--bad)">' + overMmss(-S.exam.remaining) + '</b>'
+        : '남은 시간 <b style="color:var(--ink)">' + mmss(S.exam.remaining) + '</b>') +
+        ' · 응답 ' + answeredN() + '/' + TOTAL + '문항<br>' +
+        (S.exam.remaining < 0 ? '재개하면 초과 시간이 이어서 흐르고, 계속 풀 수 있습니다.' : '재개하면 남은 시간부터 다시 흐릅니다.') + '</p>' +
       '<button class="btn primary big" data-act="resume">계속 풀기</button>' +
       '<button class="btn ghost" style="width:100%;margin-top:8px" data-act="go-home">홈으로 (답안 유지)</button>' +
       '</div>';
@@ -2196,7 +2216,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     var u = UNITS[S.exam.unit], two = !!u.passage;
     host.innerHTML =
       '<div class="examhead">' +
-      '<div class="clock" id="clock"><b id="clockT">' + mmss(S.exam.remaining) + '</b><span class="meta" id="clockM">남음</span></div>' +
+      '<div class="clock' + (S.exam.remaining < 0 ? ' crit over' : '') + '" id="clock"><b id="clockT">' + (S.exam.remaining < 0 ? overMmss(-S.exam.remaining) : mmss(S.exam.remaining)) + '</b><span class="meta" id="clockM">' + (S.exam.remaining < 0 ? '초과' : '남음') + '</span></div>' +
       '<span class="pace" id="paceTag" title="권장 시간 배분"><b id="paceT">' + esc(paceText()) + '</b><i id="paceL">' + esc(paceLabel()) + '</i></span>' +
       '<span class="chip"><span class="lbl">응답 </span><b id="ansN" style="font-variant-numeric:tabular-nums">' + answeredN() + '</b>/' + TOTAL + '</span>' +
       '<span class="spacer"></span>' +
@@ -2329,7 +2349,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
   function submitExam(auto) {
     if (S.exam.status === 'done') return;
     flushUnit();
-    S.exam.remaining = Math.max(0, S.exam.endAt ? S.exam.endAt - Date.now() : S.exam.remaining);
+    S.exam.remaining = S.exam.endAt ? S.exam.endAt - Date.now() : S.exam.remaining;
     stopTick();
     var res = grade();
     S.exam.result = res; S.exam.status = 'done'; S.exam.submittedAt = Date.now(); S.exam.endAt = null;
@@ -3883,9 +3903,8 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     applyFs();
     applyTheme(THEME); bindThemeBtn();
     if (S.exam.status === 'running') {
-      if (S.exam.endAt) S.exam.remaining = Math.min(CFG.minutes * 60000, Math.max(0, S.exam.endAt - Date.now()));
+      if (S.exam.endAt) S.exam.remaining = S.exam.endAt - Date.now(); /* 초과 상태(음수)도 그대로 이어진다 */
       else S.exam.endAt = Date.now() + S.exam.remaining;
-      if (S.exam.remaining <= 0) submitExam(true);
     }
     $$('.tab').forEach(function (b) {
       b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
@@ -3895,7 +3914,7 @@ window.__DATA__ = {"exams":[{"no":1,"name":"동형 제1회","kind":"mock","pace"
     window.addEventListener('beforeunload', function () {
       if (S.exam.status === 'running') {
         flushUnit();
-        S.exam.remaining = Math.max(0, (S.exam.endAt || Date.now()) - Date.now());
+        S.exam.remaining = (S.exam.endAt || Date.now()) - Date.now();
         store(JSON.stringify(snapObj()));
       }
     });
